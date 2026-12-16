@@ -87,6 +87,57 @@ MAP_STATES = [  # state abbreviations drawn on the map (label position in lon, l
     ("FL", -81.6, 26.5), ("ME", -69.2, 45.3),
 ]
 
+# ------------------------------------------------------------------ the living map (home page)
+# Where each church sits on the home-page map. The map does NOT know street addresses: a church
+# is placed at the middle of its ZIP code, or of its town when the address has no ZIP code.
+# Points come from the public ZIP-code table in the npm package "zipcodes" (longitude, latitude).
+# To place a new church, add its ZIP code (or "Town, ST") here.
+GEO_POINTS = {
+    "06040": (-72.5244, 41.7777), "06114": (-72.6807, 41.7403), "06902": (-73.5445, 41.0602),
+    "14621": (-77.6043, 43.1834), "10460": (-73.8794, 40.8409), "10455": (-73.9072, 40.8153),
+    "10009": (-73.9796, 40.7262), "11368": (-73.8611, 40.7453), "11419": (-73.8230, 40.6868),
+    "11221": (-73.9274, 40.6907), "07060": (-74.4150, 40.6152), "19149": (-75.0664, 40.0369),
+    "32065": (-81.7742, 30.1382), "32771": (-81.2850, 28.8013), "10001": (-73.9967, 40.7484),
+    "Jersey City, NJ": (-74.0688, 40.7288), "Kissimmee, FL": (-81.4470, 28.2686),
+    "Ocala, FL": (-82.1489, 29.1703), "Fern Park, FL": (-81.3418, 28.6513),
+    "Bronx, NY": (-73.8778, 40.8486), "New York, NY": (-73.9967, 40.7484),
+    "Austin, TX": (-97.7599, 30.3071), "Orlando, FL": (-81.3075, 28.5178),
+}
+NY_OFFICE = {"label": "New York", "lonlat": GEO_POINTS["10001"]}
+
+
+def locate(address):
+    """(lon, lat, town) for an address in AFFILIATES, or None when there is nothing to go on.
+    A ZIP code that is not in GEO_POINTS falls back to the town."""
+    import re
+    if not address:
+        return None
+    zip_code = re.search(r"(\d{5})\s*$", address)
+    town = re.search(r"([^,]+),\s*([A-Z]{2})\s*(?:\d{5})?\s*$", address)
+    name = town.group(1).strip() if town else ""
+    if zip_code and zip_code.group(1) in GEO_POINTS:
+        return (*GEO_POINTS[zip_code.group(1)], name)
+    if town and f"{name}, {town.group(2)}" in GEO_POINTS:
+        return (*GEO_POINTS[f"{name}, {town.group(2)}"], name)
+    return None
+
+
+# What the map shows behind each part of the home page.
+#   fit    (west, south, east, north): the map frames every church and office inside this box
+#   veil   0 = map fully visible, 1 = map hidden under white (lets the words carry the page)
+#   hub    1 = the lines from the Winter Springs office to each church are drawn
+#   mesh   1 = the lines from church to church are drawn
+#   pulse  1 = small lights travel along the lines
+#   labels "places" = city names, "towns" = the town of each church, "" = none
+ATLAS_VIEWS = {
+    "opening":    {"fit": None, "veil": 0.7, "hub": 0, "mesh": 0, "pulse": 0, "labels": ""},
+    "national":   {"fit": None, "veil": 0, "hub": 1, "mesh": 0, "pulse": 0, "labels": "places"},
+    "network":    {"fit": (-99.0, 26.0, -70.0, 45.0), "veil": 0, "hub": 1, "mesh": 1, "pulse": 1, "labels": "places"},
+    "churches":   {"fit": (-74.6, 40.4, -73.3, 41.2), "veil": 0, "hub": 1, "mesh": 0, "pulse": 0, "labels": "towns"},
+    "ministries": {"fit": (-82.6, 28.0, -80.9, 30.4), "veil": 0, "hub": 1, "mesh": 0, "pulse": 1, "labels": "towns"},
+    "christian":  {"fit": None, "veil": 0.9, "hub": 1, "mesh": 0, "pulse": 0, "labels": ""},
+}
+
 # ------------------------------------------------------------------ affiliates
 AFFILIATES = [
     {"group": {"es": "Iglesia Evangélica Discípulos de Jesucristo (IEDJ)",

@@ -41,3 +41,29 @@ def project(lon, lat):
     """(lon, lat) in degrees -> (x, y) in the map's SVG coordinates."""
     x, y = _albers(lon, lat)
     return round(_OX + _K * x, 1), round(_OY - _K * y, 1)
+
+
+# ---------------------------------------------------------------------------------------------
+# The living map on the home page (tools/make_atlas.py, build.py, static/js/atlas.js)
+#
+# One flat map of the whole country, in kilometres: Albers equal-area conic with the usual
+# U.S. settings. x grows to the east, y grows to the SOUTH (like a screen). Everything the map
+# draws is stored in these kilometres, so the browser never has to do any map maths.
+_A_R = 6371.0088
+_A_LON0, _A_LAT0, _A_P1, _A_P2 = -96.0, 37.5, 29.5, 45.5
+_a_n = (math.sin(math.radians(_A_P1)) + math.sin(math.radians(_A_P2))) / 2
+_a_c = math.cos(math.radians(_A_P1)) ** 2 + 2 * _a_n * math.sin(math.radians(_A_P1))
+_a_rho0 = math.sqrt(_a_c - 2 * _a_n * math.sin(math.radians(_A_LAT0))) / _a_n
+
+
+def atlas_xy(lon, lat):
+    """(lon, lat) in degrees -> (x, y) in kilometres on the home-page map."""
+    theta = _a_n * math.radians(lon - _A_LON0)
+    rho = math.sqrt(max(_a_c - 2 * _a_n * math.sin(math.radians(lat)), 0)) / _a_n
+    return _A_R * rho * math.sin(theta), -_A_R * (_a_rho0 - rho * math.cos(theta))
+
+
+def atlas_turn(lon):
+    """How far (radians) to turn the map so that north points straight up at this longitude.
+    Far from the middle of the country the map's north leans; each view corrects for it."""
+    return _a_n * math.radians(lon - _A_LON0)

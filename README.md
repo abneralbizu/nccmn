@@ -29,19 +29,41 @@ an attacker to log into or exploit. The site is plain HTML files.
 
 The home page reads the name one word at a time: **National, Christian, Churches, Ministries, Network**
 (in Spanish: **Red, Nacional, Iglesias, Ministerios, Cristianos**). The name opens the page, with a red
-thread joining the five words like the network in the logo, and each word then has its own part of the page:
+thread joining the five words like the network in the logo.
 
-| Word | What it shows | Where the content comes from |
-|---|---|---|
-| National / Nacional | The map and the table of places | `MAP_PLACES` and `HQ` in `content/data.py` |
-| Christian / Cristianos | Why the Network exists, prayer, reflections | text in `templates/<lang>/home.html`; `ARTICLES` |
-| Churches / Iglesias | The services, listed like a ledger, and 501(c)(3) coverage | text in `templates/<lang>/home.html` |
-| Ministries / Ministerios | Services for ministers and the training library | `VIDEO_COLLECTIONS` |
-| Network / Red | The member churches by name | `AFFILIATES` |
+Behind the whole page sits **one living map of the country**. As each word scrolls into view, the map
+flies to what that word is about, and the text for that word sits on a sheet of paper beside it:
 
-The five small dots at the top of each part (and at the top of every inner page) show which word you are in.
+| Word | What the map shows | What the sheet says | Where the content comes from |
+|---|---|---|---|
+| National / Nacional | The whole country, a line from the main office to each church | The table of places | `MAP_PLACES`, `HQ` in `content/data.py` |
+| Christian / Cristianos | The map fades back so the words stand alone | Why the Network exists, prayer, reflections | text in `templates/<lang>/home.html`; `ARTICLES` |
+| Churches / Iglesias | New York City and nearby, one dot per church | The services, listed like a ledger; 501(c)(3) coverage | text in `templates/<lang>/home.html` |
+| Ministries / Ministerios | Florida around the main office, lights travelling out to each church | Services for ministers; the training library | `VIDEO_COLLECTIONS` |
+| Network / Red | The eastern half of the country, churches joined to the office and to each other | The member churches by name | `AFFILIATES` |
+
+The five small dots at the top of each sheet (and at the top of every inner page) show which word you are in.
 `WORDS` in `content/data.py` sets the order of the words in each language, and `PAGE_WORD` says which word
 each inner page belongs to.
+
+### The living map
+
+* **Nothing is loaded from another website.** The map is drawn in the visitor's browser from one file of ours,
+  `/data/atlas-data.js`, which `build.py` writes. There are no map tiles, no Google, no tracking, and the
+  security headers did not have to be loosened.
+* **Where a church appears.** The map does not know street addresses. Each church in `AFFILIATES` is placed at
+  the middle of its ZIP code, or of its town when the address has no ZIP code, using the table `GEO_POINTS` in
+  `content/data.py`. A church with no address is in the lists but not on the map. To place a new church, add
+  its ZIP code (or `"Town, ST"`) to `GEO_POINTS`; the dot, its line and its name appear on the next build.
+* **What each word shows.** `ATLAS_VIEWS` in `content/data.py`: the area to frame, whether the lines and the
+  travelling lights are on, and how much the map fades.
+* **The shapes** (coast, states, lakes, towns, main roads) are in `content/atlas_shapes.json`. You only need to
+  remake that file if you change the map's projection or the close-up areas: see `tools/make_atlas.py`.
+  Sources, all public domain: U.S. Census Bureau cartographic boundaries (1:500,000) and Natural Earth (1:10m).
+  ZIP-code points come from the public table in the npm package `zipcodes`.
+* **Without JavaScript, or when printing,** the page shows the still map instead. Visitors who ask their
+  device for less motion get the same views without the flying and without the moving lights.
+* The code is `static/js/atlas.js` (about 350 lines, no libraries).
 
 **Draft notes.** While `DRAFT = True` in `content/data.py`, the pages show small "To confirm" notes and
 "Photo needed" boxes. Set `DRAFT = False` before nccmn.org goes public and they disappear. To add a real
@@ -124,6 +146,9 @@ These came from the 2021 version of the old site and may be out of date:
 * New copy on the home page (December 2026): the short line beside each word of the name, the sentence
   that opens each of the five parts, and the shortened service descriptions under Churches.
 * NCCMN's statement of faith, if there is one, for the Christian part of the home page.
+* One ZIP code in the affiliates list looks wrong: Templo Manahaím is listed at Kissimmee, FL 34749, but 34749
+  is a Leesburg ZIP code. The map places it in Kissimmee until the address is confirmed.
+* Seven M.I. churches and Mayordomia.Net have no address on file, so they are not on the map (25 of 33 are).
 * Two photos for the home page: a member congregation, and a training session or credentials ceremony.
 * “Have You Noticed?” (2014) is an opinion piece touching on the Ferguson shooting and politics. It was
   carried over because it was published on the old site; remove it from `ARTICLES` if it no longer fits.

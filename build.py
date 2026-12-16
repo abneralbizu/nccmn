@@ -88,6 +88,96 @@ def network_map():
             "land": shapes["land"], "state_shapes": shapes["states"]}
 
 
+# ---------------------------------------------------------------- living map (home page)
+def atlas():
+    """Everything the living map needs, as one file: the shapes (content/atlas_shapes.json, made by
+    tools/make_atlas.py) plus the churches, offices, lines and views worked out from content/data.py.
+    All positions are in the map's own kilometres (content/geo.py), so the browser does no map maths."""
+    from geo import atlas_xy, atlas_turn
+    shapes = json.loads((ROOT / "content" / "atlas_shapes.json").read_text(encoding="utf-8"))
+    r1 = lambda v: round(v, 1)
+
+    hq_lon, hq_lat = data.HQ["lonlat"]
+    hx, hy = atlas_xy(hq_lon, hq_lat)
+    ny_lon, ny_lat = data.NY_OFFICE["lonlat"]
+    offices = [{"x": r1(hx), "y": r1(hy), "label": "Winter Springs", "hq": 1},
+               {"x": r1(atlas_xy(ny_lon, ny_lat)[0]), "y": r1(atlas_xy(ny_lon, ny_lat)[1]),
+                "es": "Oficina de Nueva York", "en": "New York office", "hq": 0}]
+
+    # churches: one dot each. Churches that share a ZIP code or town are fanned out a little
+    # (under a kilometre) so every one of them shows.
+    churches, taken = [], {(ny_lon, ny_lat): 1}
+    for g in data.AFFILIATES:
+        for name, addr in g["items"]:
+            spot = data.locate(addr)
+            if not spot:
+                continue
+            lon, lat, town = spot
+            x, y = atlas_xy(lon, lat)
+            n = taken.get((lon, lat), 0)
+            taken[(lon, lat)] = n + 1
+            if n:
+                a = 2.4 * n
+                x += 0.85 * math.cos(a); y += 0.85 * math.sin(a)
+            churches.append({"x": round(x, 2), "y": round(y, 2), "name": name, "town": town, "lon": lon, "lat": lat})
+
+    # a line from the main office to each church, gently curved
+    links = []
+    for c in churches:
+        dx, dy = c["x"] - hx, c["y"] - hy
+        dist = math.hypot(dx, dy) or 1
+        bend = min(170, dist * 0.16)
+        cx, cy = (hx + c["x"]) / 2 - dy / dist * bend, (hy + c["y"]) / 2 + dx / dist * bend
+        links.append([r1(hx), r1(hy), r1(cx), r1(cy), c["x"], c["y"]])
+
+    # church-to-church lines: the shortest web that joins them all, plus each one's two nearest
+    pts = [(c["x"], c["y"]) for c in churches]
+    d = lambda i, j: math.hypot(pts[i][0] - pts[j][0], pts[i][1] - pts[j][1])
+    edges, inside = set(), {0}
+    while len(inside) < len(pts):
+        i, j = min(((i, j) for i in inside for j in range(len(pts)) if j not in inside), key=lambda e: d(*e))
+        edges.add((min(i, j), max(i, j))); inside.add(j)
+    for i in range(len(pts)):
+        for j in sorted((j for j in range(len(pts)) if j != i), key=lambda j: d(i, j))[:2]:
+            edges.add((min(i, j), max(i, j)))
+    mesh = [[i, j] for i, j in sorted(edges)]
+
+    # city names for the far views, town names for the close ones
+    places = [{"x": r1(atlas_xy(*p["lonlat"])[0]), "y": r1(atlas_xy(*p["lonlat"])[1]),
+               "es": p["label"], "en": p.get("label_en", p["label"]), "n": p["count"]} for p in data.MAP_PLACES]
+    towns = {}
+    for c in churches:
+        towns.setdefault(c["town"], []).append(c)
+    town_labels = [{"x": r1(sum(c["x"] for c in cs) / len(cs)), "y": r1(sum(c["y"] for c in cs) / len(cs)),
+                    "label": t, "n": len(cs)} for t, cs in towns.items()]
+
+    # views: frame a set of points (or the whole country), north up at the middle of the frame
+    everything = [(c["lon"], c["lat"]) for c in churches] + [(hq_lon, hq_lat), (ny_lon, ny_lat)]
+    views = {}
+    for key, v in data.ATLAS_VIEWS.items():
+        if v["fit"]:
+            w, s_, e, n = v["fit"]
+            sel = [(lo, la) for lo, la in everything if w <= lo <= e and s_ <= la <= n]
+            turn = atlas_turn(sum(lo for lo, _ in sel) / len(sel))
+            rot = [(x * math.cos(turn) - y * math.sin(turn), x * math.sin(turn) + y * math.cos(turn))
+                   for x, y in (atlas_xy(lo, la) for lo, la in sel)]
+            x0, x1 = min(p[0] for p in rot), max(p[0] for p in rot)
+            y0, y1 = min(p[1] for p in rot), max(p[1] for p in rot)
+            mx, my = (x0 + x1) / 2, (y0 + y1) / 2
+            cx, cy = mx * math.cos(-turn) - my * math.sin(-turn), mx * math.sin(-turn) + my * math.cos(-turn)
+            fw, fh = max(x1 - x0, 20) * 1.28, max(y1 - y0, 20) * 1.28
+        else:
+            turn, cx, cy, fw, fh = 0.0, 150.0, 40.0, 5000.0, 3050.0     # the whole country, with room for names in the east
+        views[key] = {"x": r1(cx), "y": r1(cy), "w": r1(fw), "h": r1(fh), "turn": round(turn, 4),
+                      "veil": v["veil"], "hub": v["hub"], "mesh": v["mesh"], "pulse": v["pulse"], "labels": v["labels"]}
+
+    for c in churches:
+        del c["lon"], c["lat"]
+    return {"shapes": shapes, "offices": offices, "churches": churches, "links": links, "mesh": mesh,
+            "places": places, "towns": town_labels, "views": views}
+
+
+
 # ---------------------------------------------------------------- build
 def main():
     if OUT.exists():
@@ -129,6 +219,12 @@ def main():
         env.get_template("partials/404.html").render(
             lang="es", page="404", path="/404.html", alt_path="/en/",
             noindex=True, **common), encoding="utf-8")
+
+    # the living map's data, as a script so it also loads when the preview is opened from disk
+    (OUT / "data").mkdir(exist_ok=True)
+    (OUT / "data" / "atlas-data.js").write_text(
+        "window.NCCMN_ATLAS=" + json.dumps(atlas(), separators=(",", ":"), ensure_ascii=False) + ";\n",
+        encoding="utf-8")
 
     # robots + sitemap
     (OUT / "robots.txt").write_text(

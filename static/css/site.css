@@ -108,7 +108,7 @@ address { font-style: normal; }
 @media (max-width: 68rem) {
   .brand__long { display: none; }
 }
-@media (max-width: 56rem) {
+@media (max-width: 63rem) {      /* below this the menu no longer fits beside the logo */
   .js .menu-toggle {
     display: inline-flex; align-items: center; gap: 0.5rem;
     font: 600 1rem/1 var(--sans); color: var(--navy);
@@ -433,52 +433,63 @@ a[href^="tel:"] { white-space: nowrap; }
 @keyframes thread { to { stroke-dashoffset: 0; } }
 @keyframes grow { from { transform: scaleY(0); } }
 
-/* ---------- chapters (one per word) */
-.chapter { padding: var(--space) 0; border-top: 1px solid var(--line); }
-.chapter--mist { background: var(--mist); }
-.chapter--dark { background: var(--navy); color: #DDE3F0; border-top-color: var(--navy); }
+/* ---------- the living map (static/js/atlas.js). It stays put behind the page while the page scrolls over it. */
+.atlas { display: none; position: fixed; inset: 0; z-index: 0; pointer-events: none; background: #D9E2EF; }
+.has-atlas .atlas { display: block; }
+.atlas canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.opening, .chapter, .footer { position: relative; z-index: 1; }
+.atlas-off { margin-top: 1.5rem; }                 /* the still map, shown only when the living map cannot run */
+.has-atlas .atlas-off { display: none; }
+.on-map { display: none; }                         /* one line that says what the map is showing */
+.has-atlas .on-map { display: block; margin: 0 0 1.25rem; padding-left: 0.9rem; border-left: 3px solid var(--brick); font-size: var(--step--1); line-height: 1.45; color: var(--muted); }
+
+/* ---------- chapters (one per word): a sheet of paper laid on the map */
+.chapter { padding: var(--space) 0; }
+.chapter--stage { padding: clamp(3rem, 8vw, 6rem) 0; }
+.has-atlas .chapter--stage { min-height: 100vh; display: flex; align-items: center; padding: 18vh 0; }
+.chapter--stage > .wrap { width: 100%; }
+.has-atlas .opening { padding-bottom: 34vh; }                 /* room for the veil to lift after the words have gone by */
+.has-atlas .chapter--center { padding-bottom: 72vh; }
+.chapter__col { width: min(36rem, 100%); }
+.chapter--stage[data-side="right"] .chapter__col { margin-left: auto; }
+.chapter--center .chapter__col { width: min(43rem, 100%); margin-inline: auto; }
+.sheet { background: var(--paper); border: 1px solid var(--line); border-top: 4px solid var(--navy); padding: clamp(1.35rem, 3.2vw, 2.4rem); box-shadow: 0 1px 2px rgba(18, 28, 59, 0.06), 0 22px 48px -18px rgba(18, 28, 59, 0.28); }
+html:not(.has-atlas) .sheet { box-shadow: none; }
+.sheet__note { font-size: var(--step--1); color: var(--muted); margin: 1.1rem 0 0; }
+@media (max-width: 59.99rem) {
+  /* on a phone the map shows first, then the sheet slides up over it */
+  .has-atlas .chapter--stage { display: block; min-height: 0; padding: 58vh 0 10vh; }
+  .has-atlas .chapter--center { padding: 24vh 0 72vh; }
+  .chapter__col { width: 100%; }
+}
+
+.chapter--dark { background: var(--navy); color: #DDE3F0; }
 .chapter--dark h2, .chapter--dark h3 { color: #fff; }
 .chapter--dark a:not(.btn) { color: #fff; }
 .chapter--dark a:not(.btn):hover { color: #FFB4AA; }
-.chapter--dark .thread { --thread: var(--brick-light); }
 .chapter--dark :focus-visible { outline-color: #FFB4AA; }
 
-.chapter__head { margin-bottom: clamp(1.5rem, 3vw, 2.5rem); }
-.chapter__head .thread { margin-bottom: 1.1rem; }
-.chapter__word { font: 540 var(--step-5)/1 var(--serif); letter-spacing: -0.025em; margin: 0 0 0.3em; }
-.chapter__claim { font: 400 var(--step-2)/1.3 var(--serif); color: var(--navy); max-width: 30ch; margin: 0; text-wrap: balance; }
-.chapter--dark .chapter__claim { color: #fff; }
-.chapter h3 { font-size: var(--step-2); }
+.chapter__head { margin-bottom: clamp(1.1rem, 2.4vw, 1.6rem); }
+.chapter__head .thread { margin-bottom: 1rem; }
+.chapter__word { font: 540 var(--step-5)/1 var(--serif); letter-spacing: -0.025em; margin: 0 0 0.28em; }
+.chapter__claim { font: 400 var(--step-2)/1.3 var(--serif); color: var(--navy); margin: 0; text-wrap: balance; }
+.chapter--stage h3 { font-size: var(--step-1); margin: 2rem 0 0.4rem; padding-top: 0.9rem; border-top: 2px solid var(--navy); }
 
-/* National: text and a table on the left, the map on the right */
-.national__grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(2rem, 5vw, 4.5rem); align-items: center; }
-@media (max-width: 60rem) { .national__grid { grid-template-columns: 1fr; } }
-.places { width: 100%; border-collapse: collapse; margin: 1.75rem 0 1rem; font-size: 0.98rem; }
-.places caption { text-align: left; font-weight: 700; color: #fff; padding-bottom: 0.6rem; }
+/* National: the table of places */
+.places { width: 100%; border-collapse: collapse; margin: 1.5rem 0 0; font-size: 0.98rem; }
+.places caption { text-align: left; font-weight: 700; color: var(--navy); padding-bottom: 0.55rem; }
 .places thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-.places th, .places td { padding: 0.42rem 0; border-top: 1px solid rgba(255, 255, 255, 0.16); transition: color 0.15s; }
+.places th, .places td { padding: 0.4rem 0; border-top: 1px solid var(--line); transition: color 0.15s; }
 .places th { text-align: left; font-weight: 400; }
-.places td { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; color: #fff; }
-.places tr.is-lit th { color: #fff; }
-.places tr.is-lit td { color: #FFB4AA; }
-.national__more { font-size: var(--step--1); color: #BAC5DE; margin: 0; }
-.chapter--dark .netmap svg { background: transparent; border-radius: 0;
-  /* the map is cut off at the top and left; let it fade into the page there instead of ending in a hard edge */
-  -webkit-mask-image: linear-gradient(to right, transparent, #000 8%), linear-gradient(to bottom, transparent, #000 10%);
-  mask-image: linear-gradient(to right, transparent, #000 8%), linear-gradient(to bottom, transparent, #000 10%);
-  -webkit-mask-composite: source-in; mask-composite: intersect; }
-.chapter--dark .netmap__land { fill: #24376F; }
-.chapter--dark .netmap__state { fill: #2C4283; }
-.chapter--dark .netmap figcaption { color: #BAC5DE; }
+.places td { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--navy); }
+.places tr:hover th, .places tr:hover td { color: var(--brick); }
+.places tbody tr:last-child th, .places tbody tr:last-child td { border-bottom: 1px solid var(--line); }
 .netmap__node circle, .netmap__links path { transition: fill 0.15s, stroke 0.15s; }
 .netmap__node.is-lit circle { fill: #FFB4AA; }
 .netmap__links path.is-lit { stroke: #fff; }
 
-/* Christian: the reason, set large, beside the word */
-.christian__grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(1.5rem, 5vw, 4.5rem); align-items: start; }
-@media (max-width: 60rem) { .christian__grid { grid-template-columns: 1fr; } }
+/* Christian: no sheet. The map fades back and the words stand on their own. */
 .christian__why { font: 400 var(--step-2)/1.45 var(--serif); color: var(--navy); margin-bottom: 0.9em; }
-.christian__body > p { max-width: 40rem; }
 .quiet-links { list-style: none; padding: 0; margin: 2rem 0 0; border-bottom: 1px solid var(--line); }
 .quiet-links li { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 0.15rem 1.5rem; padding: 0.85rem 0; border-top: 1px solid var(--line); }
 .quiet-links a { font-weight: 600; }
@@ -486,46 +497,37 @@ a[href^="tel:"] { white-space: nowrap; }
 @media (max-width: 40rem) { .quiet-links li { grid-template-columns: 1fr; } }
 
 /* Churches: the services kept like a ledger */
-.churches__grid { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); gap: clamp(2rem, 5vw, 4.5rem); align-items: start; }
-@media (max-width: 60rem) { .churches__grid { grid-template-columns: 1fr; } }
-.chapter .ledger__group { font: 700 1rem/1.3 var(--sans); color: var(--navy); margin: 2.25rem 0 0; padding-bottom: 0.6rem; border-bottom: 2px solid var(--navy); }
-.chapter .ledger__group:first-child { margin-top: 0; }
+.chapter--stage .ledger__group { font: 700 1rem/1.3 var(--sans); color: var(--navy); margin: 2rem 0 0; padding: 0 0 0.55rem; border-top: 0; border-bottom: 2px solid var(--navy); }
+.chapter--stage .ledger__group:first-child { margin-top: 0.5rem; }
 .ledger__rows { margin: 0; }
-.ledger__rows > div { display: grid; grid-template-columns: 13.5rem minmax(0, 1fr); gap: 0.1rem 1.5rem; align-items: baseline; padding: 0.75rem 0; border-bottom: 1px solid #C3CDDF; }
-.ledger__rows dt { font: 600 1.1rem/1.3 var(--serif); color: var(--navy); }
+.ledger__rows > div { display: grid; grid-template-columns: 10.5rem minmax(0, 1fr); gap: 0.1rem 1.25rem; align-items: baseline; padding: 0.7rem 0; border-bottom: 1px solid var(--line); }
+.ledger__rows dt { font: 600 1.05rem/1.3 var(--serif); color: var(--navy); }
 .ledger__rows dd { margin: 0; }
-@media (max-width: 40rem) { .ledger__rows > div { grid-template-columns: 1fr; } }
-.ledger__foot { font-size: var(--step--1); color: var(--muted); margin: 1.25rem 0 0; max-width: 40rem; }
-.cover { background: var(--paper); border-top: 4px solid var(--brick); padding: 1.5rem 1.5rem 0.75rem; }
-.cover h3 { font-size: var(--step-1); }
+@media (max-width: 34rem) { .ledger__rows > div { grid-template-columns: 1fr; } }
+.cover { margin-top: 2rem; padding: 1.1rem 1.25rem 0.35rem; background: var(--mist); border-left: 4px solid var(--brick); }
+.chapter--stage .cover h3 { margin: 0 0 0.4rem; padding: 0; border: 0; }
 
-/* Ministries: those who minister on the left, those who teach on the right */
-.ministries__grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(2rem, 5vw, 4.5rem); align-items: start; }
-@media (max-width: 60rem) { .ministries__grid { grid-template-columns: 1fr; } }
-.ministries__grid h3 { padding-top: 1rem; border-top: 3px solid var(--navy); }
-.plain-list { margin: 0 0 1.25rem; }
-.plain-list > div { padding: 0.8rem 0; border-bottom: 1px solid var(--line); }
+/* Ministries: those who minister, then those who teach */
+.plain-list { margin: 0 0 1.1rem; }
+.plain-list > div { padding: 0.7rem 0; border-bottom: 1px solid var(--line); }
 .plain-list dt { font-weight: 700; color: var(--navy); }
 .plain-list dd { margin: 0; }
-.syllabus { list-style: none; padding: 0; margin: 1.5rem 0; columns: 2 15rem; column-gap: 2.5rem; }
-.syllabus li { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding: 0.55rem 0; border-bottom: 1px solid var(--line); break-inside: avoid; }
+.syllabus { list-style: none; padding: 0; margin: 1rem 0 0; }
+.syllabus li { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding: 0.5rem 0; border-bottom: 1px solid var(--line); }
 .syllabus a { font-weight: 600; }
 .syllabus li > span { color: var(--muted); font-variant-numeric: tabular-nums; }
-.ministries__docs { color: var(--muted); max-width: 40rem; }
 
 /* Network: the members, by name */
-.network__grid { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: clamp(1.5rem, 5vw, 4.5rem); align-items: start; }
-@media (max-width: 60rem) { .network__grid { grid-template-columns: 1fr; } }
-.roster { border-bottom: 2px solid var(--navy); }
+.roster { margin-top: 1.5rem; border-bottom: 2px solid var(--navy); }
 .roster__group { border-top: 2px solid var(--navy); }
-.roster__group summary { display: flex; align-items: baseline; gap: 1rem; padding: 0.8rem 0; cursor: pointer; list-style: none; font: 600 var(--step-1)/1.3 var(--serif); color: var(--navy); }
+.roster__group summary { display: flex; align-items: baseline; gap: 1rem; padding: 0.75rem 0; cursor: pointer; list-style: none; font: 600 1.1rem/1.3 var(--serif); color: var(--navy); }
 .roster__group summary::-webkit-details-marker { display: none; }
 .roster__group summary::after { content: "+"; font: 400 1.4rem/1 var(--sans); color: var(--brick); width: 1rem; text-align: center; }
 .roster__group[open] summary::after { content: "\2212"; }
 .roster__name { margin-right: auto; }
 .roster__count { font: 700 1rem/1 var(--sans); font-variant-numeric: tabular-nums; }
-.roster__group ul { list-style: none; padding: 0 0 1.25rem; margin: 0; columns: 2 17rem; column-gap: 2.5rem; font-size: 0.95rem; }
-.roster__group li { padding: 0.3rem 0; break-inside: avoid; }
+.roster__group ul { list-style: none; padding: 0 0 1.1rem; margin: 0; font-size: 0.95rem; }
+.roster__group li { padding: 0.28rem 0; }
 
 /* Next step: how to join, and who to call */
 .next__title { font-size: var(--step-4); max-width: 18ch; margin-bottom: 0; }
@@ -567,4 +569,5 @@ a[href^="tel:"] { white-space: nowrap; }
 @media print {
   .verify, .photo--needed, .name__thread { display: none; }
   .chapter--dark { background: none; color: var(--text); }
+  .atlas { display: none !important; }
 }

@@ -45,9 +45,4 @@ document.addEventListener('DOMContentLoaded', function () {
       row.addEventListener('mouseleave', function () { light(false); });
     });
   }
-
-  /* home page member list: on a phone, start with the groups closed so the list is short */
-  if (window.matchMedia && window.matchMedia('(max-width: 40rem)').matches) {
-    document.querySelectorAll('.roster__group').forEach(function (d) { d.removeAttribute('open'); });
-  }
 });

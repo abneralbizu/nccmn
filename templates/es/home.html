@@ -2,12 +2,19 @@
 {% import "partials/macros.html" as m with context %}
 {% block title %}Red Nacional de Iglesias y Ministerios Cristianos{% endblock %}
 {% block description %}Contabilidad, exención contributiva 501(c)(3), credenciales ministeriales y plan de retiro para iglesias independientes y sus ministros.{% endblock %}
+{% block head_extra %}
+<script src="/data/atlas-data.js" defer></script>
+<script src="/js/atlas.js" defer></script>
+{% endblock %}
 {% block main %}
-{# La página de inicio lee el nombre palabra por palabra. Cada palabra abre su propia parte de la
-   página, en el mismo orden que data.WORDS["es"]. Para cambiar un texto, busque su sección por id. #}
+{# La página de inicio lee el nombre palabra por palabra, sobre un mapa vivo del país.
+   Cada <section data-view="..."> es una palabra; data-view escoge lo que muestra el mapa detrás
+   (ATLAS_VIEWS en content/data.py) y data-side dice de qué lado va el texto.
+   El orden de las secciones es el de data.WORDS["es"]. #}
+<div class="atlas" aria-hidden="true"><canvas class="atlas__map"></canvas><canvas class="atlas__net"></canvas></div>
 
 {# ================= Apertura: el nombre ================= #}
-<section class="opening">
+<section class="opening" data-view="opening" data-side="center">
   <div class="wrap">
     <nav class="name" aria-label="El nombre, palabra por palabra">
       <svg class="name__thread" aria-hidden="true" focusable="false">
@@ -38,94 +45,100 @@
   </div>
 </section>
 
-{# ================= Red ================= #}
-<section class="chapter chapter--mist network" id="red">
+{# ================= red ================= #}
+<section class="chapter chapter--stage" id="red" data-view="network" data-side="right">
   <div class="wrap">
-    {{ m.chapter_head('network', 'Personas que trabajan juntas, para que ninguna iglesia cargue sola.') }}
-    <div class="network__grid">
-      <div class="network__text">
+    <div class="chapter__col">
+      <div class="sheet">
+        {{ m.chapter_head('network', 'Personas que trabajan juntas, para que ninguna iglesia cargue sola.') }}
+        <p class="on-map">En el mapa: cada iglesia miembro con dirección registrada, unida a la oficina y a sus vecinas más cercanas.</p>
         <p>La Junta de Directores de NCCMN avala, reconoce y certifica a estas organizaciones como miembros activos de la Red.</p>
-        <p><a class="textlink" href="{{ url('affiliates', lang) }}">Organizaciones afiliadas, con sus direcciones</a></p>
-      </div>
-      <div class="roster">
-        {% for g in data.AFFILIATES %}
-        <details class="roster__group" open>
-          <summary><span class="roster__name">{{ g.group[lang] }}</span> <span class="roster__count">{{ g["items"]|length }}</span></summary>
-          <ul>
-            {% for name, place in g["items"] %}<li>{{ name }}</li>{% endfor %}
-          </ul>
-        </details>
-        {% endfor %}
-      </div>
-    </div>
-  </div>
-</section>
-
-{# ================= Nacional ================= #}
-<section class="chapter chapter--dark national" id="nacional">
-  <div class="wrap national__grid">
-    <div class="national__text">
-      {{ m.chapter_head('national', 'Una oficina que respalda a iglesias en seis estados.') }}
-      <p>Tenemos personal en distintos puntos de los Estados Unidos. La oficina central está en Winter Springs, Florida, y hay una segunda oficina en Nueva York. Las iglesias y ministerios que servimos se encuentran en Connecticut, Nueva York, Nueva Jersey, Pensilvania, Florida y Texas.</p>
-      <table class="places">
-        <caption>Dónde está la Red hoy</caption>
-        <thead><tr><th scope="col">Lugar</th><th scope="col">Iglesias y ministerios</th></tr></thead>
-        <tbody>
-          {% for p in data.MAP_PLACES %}
-          <tr data-node="{{ loop.index }}"><th scope="row">{{ p.label }}</th><td>{{ p.count }}</td></tr>
+        <div class="roster">
+          {% for g in data.AFFILIATES %}
+          <details class="roster__group"{% if loop.first %} open{% endif %}>
+            <summary><span class="roster__name">{{ g.group[lang] }}</span> <span class="roster__count">{{ g["items"]|length }}</span></summary>
+            <ul>
+              {% for name, place in g["items"] %}<li>{{ name }}</li>{% endfor %}
+            </ul>
+          </details>
           {% endfor %}
-        </tbody>
-      </table>
-      <p class="national__more">{{ data.affiliate_count() }} organizaciones afiliadas en total, contando las que sirven en línea o no tienen dirección fija. <a href="{{ url('affiliates', lang) }}">Véalas todas</a></p>
-      {{ m.verify('Que la lista de iglesias afiliadas siga vigente.') }}
+        </div>
+        <p class="sheet__note"><a href="{{ url('affiliates', lang) }}">Organizaciones afiliadas, con sus direcciones</a></p>
+      </div>
     </div>
-    {% include "partials/netmap.html" %}
   </div>
 </section>
 
-{# ================= Iglesias ================= #}
-<section class="chapter chapter--mist churches" id="iglesias">
+{# ================= nacional ================= #}
+<section class="chapter chapter--stage" id="nacional" data-view="national" data-side="left">
   <div class="wrap">
-    {{ m.chapter_head('churches', 'Una iglesia es el lugar donde la gente se reúne. Nosotros atendemos la administración que hay detrás.') }}
-    <div class="churches__grid">
-      <div class="ledger">
-        <h3 class="ledger__group">Finanzas y cumplimiento</h3>
-        <dl class="ledger__rows">
-          <div><dt>Contabilidad</dt><dd>Llevamos los libros, gestionamos los pagos regulares y preparamos los informes financieros.</dd></div>
-          <div><dt>Nómina</dt><dd>Para el personal pagado de la iglesia, con atención particular al sostenimiento pastoral.</dd></div>
-          <div><dt>Impuestos</dt><dd>Las retenciones correspondientes y los pagos que exige el gobierno.</dd></div>
-          <div><dt>Auditorías</dt><dd>Revisiones financieras y auditorías por organizaciones independientes.</dd></div>
-          <div><dt>Pólizas de seguro</dt><dd>Pólizas que protegen su propiedad y cumplen con la responsabilidad pública.</dd></div>
-        </dl>
-        <h3 class="ledger__group">Gobierno y propiedad</h3>
-        <dl class="ledger__rows">
-          <div><dt>Reglamentos</dt><dd>Ayuda para redactar la constitución y el reglamento de su iglesia.</dd></div>
-          <div><dt>Búsqueda pastoral</dt><dd>Asesoría para la congregación que busca una nueva figura pastoral.</dd></div>
-          <div><dt>Verificación de antecedentes</dt><dd>Para el personal y los voluntarios, por ejemplo en el ministerio con la niñez.</dd></div>
-          <div><dt>Procedimientos operacionales</dt><dd>Manuales y procedimientos actualizados para cada área de su ministerio.</dd></div>
-          <div><dt>Bienes raíces y financiamiento</dt><dd>Asesoría para comprar o vender edificios, solicitudes de préstamo y campañas de capital.</dd></div>
-          <div><dt>Construcción</dt><dd>Asesoría y supervisión de proyectos de construcción o remodelación, incluidos los permisos.</dd></div>
-        </dl>
-        <p class="ledger__foot">Estos servicios los ofrece Administra mi Iglesia, la división de servicios administrativos de NCCMN. <a href="{{ url('churches', lang) }}">Lea cada servicio en detalle</a></p>
+    <div class="chapter__col">
+      <div class="sheet">
+        {{ m.chapter_head('national', 'Una oficina que respalda a iglesias en seis estados.') }}
+        <p class="on-map">En el mapa: todo el país. Cada línea va de nuestra oficina central en Winter Springs, Florida, a una iglesia miembro.</p>
+        <p>Tenemos personal en distintos puntos de los Estados Unidos. La oficina central está en Winter Springs, Florida, y hay una segunda oficina en Nueva York. Las iglesias y ministerios que servimos se encuentran en Connecticut, Nueva York, Nueva Jersey, Pensilvania, Florida y Texas.</p>
+        <table class="places">
+          <caption>Dónde está la Red hoy</caption>
+          <thead><tr><th scope="col">Lugar</th><th scope="col">Iglesias y ministerios</th></tr></thead>
+          <tbody>
+            {% for p in data.MAP_PLACES %}
+            <tr data-node="{{ loop.index }}"><th scope="row">{{ p.label }}</th><td>{{ p.count }}</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        <p class="sheet__note">{{ data.affiliate_count() }} organizaciones afiliadas en total, contando las que sirven en línea o no tienen dirección fija. <a href="{{ url('affiliates', lang) }}">Véalas todas</a></p>
+        <div class="atlas-off">{% include "partials/netmap.html" %}</div>
+        {{ m.verify('Que la lista de iglesias afiliadas siga vigente.') }}
       </div>
-      <aside class="churches__side">
+    </div>
+  </div>
+</section>
+
+{# ================= iglesias ================= #}
+<section class="chapter chapter--stage" id="iglesias" data-view="churches" data-side="right">
+  <div class="wrap">
+    <div class="chapter__col">
+      <div class="sheet">
+        {{ m.chapter_head('churches', 'Una iglesia es el lugar donde la gente se reúne. Nosotros atendemos la administración que hay detrás.') }}
+        <p class="on-map">En el mapa: la ciudad de Nueva York y los pueblos vecinos. Cada punto es una iglesia miembro, ubicada por su código postal, o por su pueblo cuando no hay código postal registrado. Señale un punto para ver su nombre.</p>
+        <div class="ledger">
+          <h3 class="ledger__group">Finanzas y cumplimiento</h3>
+          <dl class="ledger__rows">
+            <div><dt>Contabilidad</dt><dd>Llevamos los libros, gestionamos los pagos regulares y preparamos los informes financieros.</dd></div>
+            <div><dt>Nómina</dt><dd>Para el personal pagado de la iglesia, con atención particular al sostenimiento pastoral.</dd></div>
+            <div><dt>Impuestos</dt><dd>Las retenciones correspondientes y los pagos que exige el gobierno.</dd></div>
+            <div><dt>Auditorías</dt><dd>Revisiones financieras y auditorías por organizaciones independientes.</dd></div>
+            <div><dt>Pólizas de seguro</dt><dd>Pólizas que protegen su propiedad y cumplen con la responsabilidad pública.</dd></div>
+          </dl>
+          <h3 class="ledger__group">Gobierno y propiedad</h3>
+          <dl class="ledger__rows">
+            <div><dt>Reglamentos</dt><dd>Ayuda para redactar la constitución y el reglamento de su iglesia.</dd></div>
+            <div><dt>Búsqueda pastoral</dt><dd>Asesoría para la congregación que busca una nueva figura pastoral.</dd></div>
+            <div><dt>Verificación de antecedentes</dt><dd>Para el personal y los voluntarios, por ejemplo en el ministerio con la niñez.</dd></div>
+            <div><dt>Procedimientos operacionales</dt><dd>Manuales y procedimientos actualizados para cada área de su ministerio.</dd></div>
+            <div><dt>Bienes raíces y financiamiento</dt><dd>Asesoría para comprar o vender edificios, solicitudes de préstamo y campañas de capital.</dd></div>
+            <div><dt>Construcción</dt><dd>Asesoría y supervisión de proyectos de construcción o remodelación, incluidos los permisos.</dd></div>
+          </dl>
+          <p class="sheet__note">Estos servicios los ofrece Administra mi Iglesia, la división de servicios administrativos de NCCMN. <a href="{{ url('churches', lang) }}">Lea cada servicio en detalle</a></p>
+        </div>
         <div class="cover">
           <h3>Bajo nuestra cobertura 501(c)(3)</h3>
-          <p>NCCMN es una organización matriz ante el IRS. Su iglesia queda cubierta y sus donantes pueden deducir diezmos y ofrendas.</p>
-          <p><a href="{{ url('exemption', lang) }}">Cómo funciona la cobertura</a></p>
+          <p>NCCMN es una organización matriz ante el IRS. Su iglesia queda cubierta y sus donantes pueden deducir diezmos y ofrendas. <a href="{{ url('exemption', lang) }}">Cómo funciona la cobertura</a></p>
         </div>
         {{ m.photo('Una congregación miembro reunida un domingo, con permiso de la iglesia.') }}
-      </aside>
+        {{ m.verify('La ubicación de cada iglesia en el mapa sale del código postal o del pueblo que aparece en la lista de afiliadas. Un código postal parece incorrecto: Templo Manahaím figura en Kissimmee con el 34749, que corresponde a Leesburg; por ahora aparece en Kissimmee.') }}
+      </div>
     </div>
   </div>
 </section>
 
-{# ================= Ministerios ================= #}
-<section class="chapter ministries" id="ministerios">
+{# ================= ministerios ================= #}
+<section class="chapter chapter--stage" id="ministerios" data-view="ministries" data-side="left">
   <div class="wrap">
-    {{ m.chapter_head('ministries', 'Ministrar es enseñar, mostrar y servir. Acompañamos a quienes lo hacen.') }}
-    <div class="ministries__grid">
-      <div class="ministries__people">
+    <div class="chapter__col">
+      <div class="sheet">
+        {{ m.chapter_head('ministries', 'Ministrar es enseñar, mostrar y servir. Acompañamos a quienes lo hacen.') }}
+        <p class="on-map">En el mapa: Florida, alrededor de la oficina central en Winter Springs. Las luces viajan de la oficina a cada iglesia.</p>
         <h3>A quien ministra</h3>
         <dl class="plain-list">
           <div><dt>Credenciales</dt><dd>Cada congregación miembro recibe credenciales para dos ministros ordenados y dos comisionados o licenciados.</dd></div>
@@ -134,9 +147,6 @@
           <div><dt>Sostenimiento pastoral</dt><dd>Asesoría para negociar el sostenimiento pastoral.</dd></div>
         </dl>
         <p><a class="textlink" href="{{ url('ministers', lang) }}">Servicios para ministros</a></p>
-        {{ m.photo('Un taller o sesión de formación, o un ministro al recibir sus credenciales.') }}
-      </div>
-      <div class="ministries__teach">
         <h3>A quien enseña</h3>
         <p>{{ data.video_count() }} charlas sobre predicación, liderazgo, educación cristiana y vida congregacional, en su mayoría por el Rev. Dr. Pablo A. Jiménez.</p>
         <ol class="syllabus">
@@ -144,17 +154,18 @@
           <li><a href="{{ url('training', lang) }}#{{ c.id }}">{{ c.title[lang] }}</a><span>{{ c.videos|length }} <span class="vh">charlas</span></span></li>
           {% endfor %}
         </ol>
-        <p class="ministries__docs">También gratis para toda iglesia: <a href="{{ url('resources', lang) }}#documentos">modelos de reglamento y documentos administrativos</a>, los <a href="{{ url('resources', lang) }}#crece">talleres CRECE</a> y el <a href="{{ url('resources', lang) }}#cine-foro">Cine Foro</a>.</p>
+        <p class="sheet__note">También gratis para toda iglesia: <a href="{{ url('resources', lang) }}#documentos">modelos de reglamento y documentos administrativos</a>, los <a href="{{ url('resources', lang) }}#crece">talleres CRECE</a> y el <a href="{{ url('resources', lang) }}#cine-foro">Cine Foro</a>.</p>
+        {{ m.photo('Un taller o sesión de formación, o un ministro al recibir sus credenciales.') }}
       </div>
     </div>
   </div>
 </section>
 
-{# ================= Cristianos ================= #}
-<section class="chapter christian" id="cristianos">
-  <div class="wrap christian__grid">
-    {{ m.chapter_head('christian', 'La administración no es la misión. Está a su servicio.') }}
-    <div class="christian__body">
+{# ================= cristianos ================= #}
+<section class="chapter chapter--stage chapter--center" id="cristianos" data-view="christian" data-side="center">
+  <div class="wrap">
+    <div class="chapter__col">
+      {{ m.chapter_head('christian', 'La administración no es la misión. Está a su servicio.') }}
       <p class="christian__why">Muchas iglesias independientes, sobre todo congregaciones hispanas, cargan solas con la contabilidad, los impuestos, los seguros y los requisitos legales. Ese peso le quita tiempo al pastor y energía a la misión. NCCMN existe para llevar esa carga junto a ellas.</p>
       <p>Las buenas prácticas financieras y legales fortalecen el ministerio y protegen a la congregación. Es una manera de cuidar a quienes siguen juntos a Cristo.</p>
       <ul class="quiet-links">
@@ -167,8 +178,8 @@
   </div>
 </section>
 
-{# ================= Próximo paso ================= #}
-<section class="chapter chapter--dark next" id="unase">
+{# ================= Próximo paso (sólido: aquí termina el mapa) ================= #}
+<section class="chapter chapter--dark next" id="unase" data-atlas-end>
   <div class="wrap">
     <h2 class="next__title">Cómo unir su iglesia a la Red</h2>
     <ol class="next__steps">
