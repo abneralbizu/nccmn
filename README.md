@@ -25,6 +25,29 @@ an attacker to log into or exploit. The site is plain HTML files.
 | `deploy/_redirects` | Sends old WordPress addresses to the matching new page. |
 | `netlify.toml` | Hosting settings for Netlify. |
 
+## How the home page is organized
+
+The home page reads the name one word at a time: **National, Christian, Churches, Ministries, Network**
+(in Spanish: **Red, Nacional, Iglesias, Ministerios, Cristianos**). The name opens the page, with a red
+thread joining the five words like the network in the logo, and each word then has its own part of the page:
+
+| Word | What it shows | Where the content comes from |
+|---|---|---|
+| National / Nacional | The map and the table of places | `MAP_PLACES` and `HQ` in `content/data.py` |
+| Christian / Cristianos | Why the Network exists, prayer, reflections | text in `templates/<lang>/home.html`; `ARTICLES` |
+| Churches / Iglesias | The services, listed like a ledger, and 501(c)(3) coverage | text in `templates/<lang>/home.html` |
+| Ministries / Ministerios | Services for ministers and the training library | `VIDEO_COLLECTIONS` |
+| Network / Red | The member churches by name | `AFFILIATES` |
+
+The five small dots at the top of each part (and at the top of every inner page) show which word you are in.
+`WORDS` in `content/data.py` sets the order of the words in each language, and `PAGE_WORD` says which word
+each inner page belongs to.
+
+**Draft notes.** While `DRAFT = True` in `content/data.py`, the pages show small "To confirm" notes and
+"Photo needed" boxes. Set `DRAFT = False` before nccmn.org goes public and they disappear. To add a real
+photo, save it in `static/img/` and give it to the box in `home.html`, for example
+`{{ m.photo('...', src='/img/congregation.jpg', alt='Members of ... after Sunday service', width=1200, height=900) }}`.
+
 ## Looking at the site on your computer
 
 Open `preview/index.html` in Chrome or Safari. The `preview` folder is a copy of the site with links
@@ -98,6 +121,10 @@ These came from the 2021 version of the old site and may be out of date:
   lightly edited.
 * The old 501(c)(3) page quoted IRS fines of “$25,000 per claim / $75,000”. Those figures were removed
   because they could not be verified; the page now speaks of penalties in general terms.
+* New copy on the home page (December 2026): the short line beside each word of the name, the sentence
+  that opens each of the five parts, and the shortened service descriptions under Churches.
+* NCCMN's statement of faith, if there is one, for the Christian part of the home page.
+* Two photos for the home page: a member congregation, and a training session or credentials ceremony.
 * “Have You Noticed?” (2014) is an opinion piece touching on the Ferguson shooting and politics. It was
   carried over because it was published on the old site; remove it from `ARTICLES` if it no longer fits.
 

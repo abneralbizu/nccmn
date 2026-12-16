@@ -149,6 +149,9 @@ def main():
     broken = check_links()
     pages = len(list(OUT.rglob("*.html")))
     print(f"Built {pages} pages into {OUT}")
+    if data.DRAFT:
+        print("Note: DRAFT = True in content/data.py, so the pages show the 'To confirm' notes and the "
+              "'Photo needed' boxes. Set it to False before the site goes public.")
     if broken:
         print("Broken internal links:")
         for b in broken:

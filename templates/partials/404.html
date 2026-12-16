@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% import "partials/macros.html" as m %}
+{% import "partials/macros.html" as m with context %}
 {% block title %}Página no encontrada / Page not found{% endblock %}
 {% block main %}
 {{ m.page_head("No encontramos esa página", "Puede que la dirección haya cambiado con el nuevo sitio. We couldn't find that page; it may have moved with the new site.") }}

@@ -30,6 +30,40 @@ LEADERS = [
      "email": "revpablojimenez@nccmn.org"},
 ]
 
+# ------------------------------------------------------------------ draft markers
+# While True, the pages show small "To confirm" notes and the boxes that say which photo is
+# still needed. Set to False before nccmn.org goes public; the notes and empty boxes disappear.
+DRAFT = True
+
+# ------------------------------------------------------------------ the name, word by word
+# The home page is built on the five words of the name, in the order each language says them.
+# "key" is the same in both languages; "id" is the address of that part of the home page (/#red).
+WORDS = {
+    "es": [
+        {"key": "network", "id": "red", "word": "Red"},
+        {"key": "national", "id": "nacional", "word": "Nacional"},
+        {"key": "churches", "id": "iglesias", "word": "Iglesias"},
+        {"key": "ministries", "id": "ministerios", "word": "Ministerios"},
+        {"key": "christian", "id": "cristianos", "word": "Cristianos"},
+    ],
+    "en": [
+        {"key": "national", "id": "national", "word": "National"},
+        {"key": "christian", "id": "christian", "word": "Christian"},
+        {"key": "churches", "id": "churches", "word": "Churches"},
+        {"key": "ministries", "id": "ministries", "word": "Ministries"},
+        {"key": "network", "id": "network", "word": "Network"},
+    ],
+}
+
+# Which word of the name each inner page belongs to (shown at the top of the page).
+PAGE_WORD = {
+    "about": "network", "join": "network", "contact": "network", "give": "network",
+    "affiliates": "national",
+    "churches": "churches", "exemption": "churches",
+    "ministers": "ministries", "retirement": "ministries", "training": "ministries", "resources": "ministries",
+    "reflections": "christian", "prayer": "christian",
+}
+
 # ------------------------------------------------------------------ map (home page)
 HQ = {"label": "Winter Springs, FL", "lonlat": (-81.28, 28.70)}
 MAP_PLACES = [
@@ -99,6 +133,10 @@ AFFILIATES = [
         ("Movimiento La Red", "Orlando, FL"),
      ]},
 ]
+
+def affiliate_count():
+    return sum(len(g["items"]) for g in AFFILIATES)
+
 
 # ------------------------------------------------------------------ documents
 # Only files that survived the old backup intact are listed here.

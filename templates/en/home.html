@@ -1,105 +1,201 @@
 {% extends "base.html" %}
-{% import "partials/macros.html" as m %}
+{% import "partials/macros.html" as m with context %}
 {% block title %}National Christian Churches & Ministries Network{% endblock %}
 {% block description %}Accounting, 501(c)(3) tax exemption, ministerial credentials and a clergy retirement plan for independent churches and their ministers.{% endblock %}
 {% block main %}
-<section class="hero">
-  <div class="wrap hero__inner">
-    <div class="hero__text">
-      <h1 class="hero__title">Where administration serves the mission</h1>
-      <p class="hero__lead">The National Christian Churches & Ministries Network (NCCMN) handles accounting, tax exemption, credentials and retirement for independent churches, so pastors and leaders can give themselves to their calling.</p>
-      <div class="hero__actions">
-        <a class="btn" href="{{ url('join', lang) }}">Bring my church into the Network</a>
+{# The home page reads the name one word at a time. Each word below opens its own part of the
+   page, in the same order as data.WORDS["en"]. To change a word's text, find its section by id. #}
+
+{# ================= Opening: the name ================= #}
+<section class="opening">
+  <div class="wrap">
+    <nav class="name" aria-label="The name, one word at a time">
+      <svg class="name__thread" aria-hidden="true" focusable="false">
+        <line x1="0%" y1="10%" x2="5%" y2="30%" pathLength="1"/>
+        <line x1="5%" y1="30%" x2="10%" y2="50%" pathLength="1"/>
+        <line x1="10%" y1="50%" x2="1%" y2="70%" pathLength="1"/>
+        <line x1="1%" y1="70%" x2="3.5%" y2="90%" pathLength="1"/>
+      </svg>
+      <ol class="name__list">
+        <li class="name__row name__row--1"><a href="#national"><span class="name__word">National</span> <span class="name__gloss">The reach of a whole country: churches from Rochester to Austin.</span></a></li>
+        <li class="name__row name__row--2"><a href="#christian"><span class="name__word">Christian</span> <span class="name__gloss">For those who follow Christ, and the work entrusted to them.</span></a></li>
+        <li class="name__row name__row--3"><a href="#churches"><span class="name__word">Churches</span> <span class="name__gloss">Places built for being together, where people find a community.</span></a></li>
+        <li class="name__row name__row--4"><a href="#ministries"><span class="name__word"><span class="name__particle">&amp;</span> Ministries</span> <span class="name__gloss">Where people teach, show and serve.</span></a></li>
+        <li class="name__row name__row--5"><a href="#network"><span class="name__word">Network</span> <span class="name__gloss">People working together, so no church carries the load alone.</span></a></li>
+      </ol>
+    </nav>
+
+    <div class="opening__statement">
+      <div>
+        <h1 class="opening__title">Where administration serves the mission</h1>
+        <p class="opening__lead">NCCMN handles accounting, tax exemption, credentials and retirement for independent churches, so pastors and leaders can give themselves to their calling.</p>
+      </div>
+      <div class="opening__actions">
+        <a class="btn" href="#join">Bring my church into the Network</a>
         <a class="btn btn--ghost" href="{{ url('churches', lang) }}">See our services</a>
       </div>
+    </div>
+  </div>
+</section>
+
+{# ================= National ================= #}
+<section class="chapter chapter--dark national" id="national">
+  <div class="wrap national__grid">
+    <div class="national__text">
+      {{ m.chapter_head('national', 'One office behind churches in six states.') }}
+      <p>Our staff serve from several parts of the United States. The main office is in Winter Springs, Florida, with a second office in New York. The churches and ministries we serve are in Connecticut, New York, New Jersey, Pennsylvania, Florida and Texas.</p>
+      <table class="places">
+        <caption>Where the Network is today</caption>
+        <thead><tr><th scope="col">Place</th><th scope="col">Churches and ministries</th></tr></thead>
+        <tbody>
+          {% for p in data.MAP_PLACES %}
+          <tr data-node="{{ loop.index }}"><th scope="row">{{ p.get('label_en', p.label) }}</th><td>{{ p.count }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      <p class="national__more">{{ data.affiliate_count() }} affiliated organizations in all, counting those that serve online or have no fixed address. <a href="{{ url('affiliates', lang) }}">See every one of them</a></p>
+      {{ m.verify('The list of affiliated churches is still current.') }}
     </div>
     {% include "partials/netmap.html" %}
   </div>
 </section>
 
-<section class="section">
+{# ================= Christian ================= #}
+<section class="chapter christian" id="christian">
+  <div class="wrap christian__grid">
+    {{ m.chapter_head('christian', 'Administration is not the mission. It serves it.') }}
+    <div class="christian__body">
+      <p class="christian__why">Many independent churches, especially Hispanic congregations, carry accounting, taxes, insurance and legal requirements on their own. That weight takes time from the pastor and energy from the mission. NCCMN exists to carry that load alongside them.</p>
+      <p>Sound financial and legal practice strengthens ministry and protects the congregation. It is one way of caring for the people who follow Christ together.</p>
+      <ul class="quiet-links">
+        <li><a href="{{ url('prayer', lang) }}">Request prayer</a><span>Send a request to the Network’s prayer team.</span></li>
+        <li><a href="{{ article_url('padre-nuestro-dia-1', lang) }}">From Worry to Confident Hope</a><span>Seven days praying through the Lord’s Prayer, by Manuel Collazo.</span></li>
+        <li><a href="{{ url('reflections', lang) }}">All {{ articles|length }} reflections</a><span>Devotionals and articles from the Network.</span></li>
+      </ul>
+      {{ m.verify('If NCCMN has a statement of faith, it belongs here in its own words. None was written for this draft.') }}
+    </div>
+  </div>
+</section>
+
+{# ================= Churches ================= #}
+<section class="chapter chapter--mist churches" id="churches">
   <div class="wrap">
-    <h2 class="section__title">We serve on two fronts</h2>
-    <div class="split">
-      <div class="split__col">
-        <h3>Your church</h3>
-        <p>We take care of the administration that government, banks and insurers require.</p>
-        <ul class="ticks">
-          <li>Accounting, payroll and taxes</li>
-          <li>Financial reviews and independent audits</li>
-          <li>Property and liability insurance</li>
-          <li>Bylaws, real estate and building projects</li>
-        </ul>
-        <a class="textlink" href="{{ url('churches', lang) }}">Services for churches</a>
+    {{ m.chapter_head('churches', 'A church is where people come together. We look after the paperwork behind it.') }}
+    <div class="churches__grid">
+      <div class="ledger">
+        <h3 class="ledger__group">Finance and compliance</h3>
+        <dl class="ledger__rows">
+          <div><dt>Accounting</dt><dd>We keep the books, manage regular payments and prepare financial reports.</dd></div>
+          <div><dt>Payroll</dt><dd>For the church’s paid staff, with particular care for pastoral compensation.</dd></div>
+          <div><dt>Taxes</dt><dd>The required withholdings and the payments the government asks for.</dd></div>
+          <div><dt>Audits</dt><dd>Financial reviews and audits by independent firms.</dd></div>
+          <div><dt>Insurance</dt><dd>Policies that protect your property and meet public liability requirements.</dd></div>
+        </dl>
+        <h3 class="ledger__group">Governance and property</h3>
+        <dl class="ledger__rows">
+          <div><dt>Bylaws</dt><dd>Help writing your church’s constitution and bylaws.</dd></div>
+          <div><dt>Pastoral search</dt><dd>Advice for a congregation looking for a new pastor.</dd></div>
+          <div><dt>Background checks</dt><dd>For staff and volunteers, for example in children’s ministry.</dd></div>
+          <div><dt>Operating procedures</dt><dd>Current manuals and procedures for each area of your ministry.</dd></div>
+          <div><dt>Real estate and financing</dt><dd>Guidance for buying or selling buildings, loan packages and capital campaigns.</dd></div>
+          <div><dt>Building projects</dt><dd>Guidance and oversight for building or remodeling, permits included.</dd></div>
+        </dl>
+        <p class="ledger__foot">These services are provided by Administra mi Iglesia, NCCMN’s administrative services division. <a href="{{ url('churches', lang) }}">Read each service in full</a></p>
       </div>
-      <div class="split__col">
-        <h3>Those who minister</h3>
-        <p>We stand with pastors and leaders in what their calling requires under the law.</p>
-        <ul class="ticks">
-          <li>Recognized ministerial credentials</li>
-          <li>A 403(b) retirement plan for clergy</li>
-          <li>Health plans and professional liability insurance</li>
-          <li>Guidance on negotiating pastoral compensation</li>
-        </ul>
-        <a class="textlink" href="{{ url('ministers', lang) }}">Services for ministers</a>
+      <aside class="churches__side">
+        <div class="cover">
+          <h3>Covered by our 501(c)(3)</h3>
+          <p>NCCMN is a parent organization recognized by the IRS. Your church is covered, and your donors can deduct their tithes and offerings.</p>
+          <p><a href="{{ url('exemption', lang) }}">How the coverage works</a></p>
+        </div>
+        {{ m.photo('A member congregation gathered on a Sunday, with permission from the church.') }}
+      </aside>
+    </div>
+  </div>
+</section>
+
+{# ================= Ministries ================= #}
+<section class="chapter ministries" id="ministries">
+  <div class="wrap">
+    {{ m.chapter_head('ministries', 'To minister is to teach, to show and to serve. We stand with the people who do it.') }}
+    <div class="ministries__grid">
+      <div class="ministries__people">
+        <h3>For those who minister</h3>
+        <dl class="plain-list">
+          <div><dt>Credentials</dt><dd>Each member congregation receives credentials for two ordained ministers and two commissioned or licensed ministers.</dd></div>
+          <div><dt>Retirement</dt><dd>The Network’s 403(b) Clergy Retirement Plan. <a href="{{ url('retirement', lang) }}">About the plan</a></dd></div>
+          <div><dt>Health and liability</dt><dd>Health plans for you, your family or a group from your church, and professional liability insurance.</dd></div>
+          <div><dt>Compensation</dt><dd>Guidance as you negotiate pastoral compensation.</dd></div>
+        </dl>
+        <p><a class="textlink" href="{{ url('ministers', lang) }}">Services for ministers</a></p>
+        {{ m.photo('A workshop or training session, or a minister receiving credentials.') }}
+      </div>
+      <div class="ministries__teach">
+        <h3>For those who teach</h3>
+        <p>{{ data.video_count() }} talks on preaching, leadership, Christian education and congregational life, mostly by Rev. Dr. Pablo A. Jiménez. Most are in Spanish.</p>
+        <ol class="syllabus">
+          {% for c in data.VIDEO_COLLECTIONS %}
+          <li><a href="{{ url('training', lang) }}#{{ c.id }}">{{ c.title[lang] }}</a><span>{{ c.videos|length }} <span class="vh">talks</span></span></li>
+          {% endfor %}
+        </ol>
+        <p class="ministries__docs">Also free for every church: <a href="{{ url('resources', lang) }}#documents">sample bylaws and administrative documents</a>, the <a href="{{ url('resources', lang) }}#crece">CRECE workshops</a> and the <a href="{{ url('resources', lang) }}#film-forum">Film Forum</a>.</p>
       </div>
     </div>
   </div>
 </section>
 
-<section class="section section--mist">
+{# ================= Network ================= #}
+<section class="chapter chapter--mist network" id="network">
   <div class="wrap">
-    <h2 class="section__title">What your church receives as a member</h2>
-    <dl class="benefits">
-      <div class="benefit">
-        <dt>501(c)(3) tax exemption</dt>
-        <dd>NCCMN is a parent organization recognized by the IRS. Your church is covered, and your donors can deduct their tithes and offerings.</dd>
-        <dd><a class="textlink" href="{{ url('exemption', lang) }}">How the coverage works</a></dd>
+    {{ m.chapter_head('network', 'People working together, so no church carries the load alone.') }}
+    <div class="network__grid">
+      <div class="network__text">
+        <p>The NCCMN Board of Directors endorses, recognizes and certifies these organizations as active members of the Network.</p>
+        <p><a class="textlink" href="{{ url('affiliates', lang) }}">Affiliated organizations, with addresses</a></p>
       </div>
-      <div class="benefit">
-        <dt>Credentials for four ministers</dt>
-        <dd>Two ordained and two commissioned or licensed ministers per congregation, plus background checks for key volunteers.</dd>
+      <div class="roster">
+        {% for g in data.AFFILIATES %}
+        <details class="roster__group" open>
+          <summary><span class="roster__name">{{ g.group[lang] }}</span> <span class="roster__count">{{ g["items"]|length }}</span></summary>
+          <ul lang="es">
+            {% for name, place in g["items"] %}<li>{{ name }}</li>{% endfor %}
+          </ul>
+        </details>
+        {% endfor %}
       </div>
-      <div class="benefit">
-        <dt>A clergy retirement plan</dt>
-        <dd>Access to the Network's 403(b) Retirement Plan, and preferred rates on insurance, estate planning and bookkeeping.</dd>
-        <dd><a class="textlink" href="{{ url('retirement', lang) }}">About the plan</a></dd>
-      </div>
-    </dl>
+    </div>
   </div>
 </section>
 
-<section class="section">
-  <div class="wrap steps-wrap">
-    <h2 class="section__title">How to join</h2>
-    <ol class="steps">
+{# ================= Next step ================= #}
+<section class="chapter chapter--dark next" id="join">
+  <div class="wrap">
+    <h2 class="next__title">Bring your church into the Network</h2>
+    <ol class="next__steps">
       <li><h3>Download the application</h3><p><a href="{{ data.DOCS.membership_app }}" download>Membership application</a> (PDF, 7 pages).</p></li>
       <li><h3>Email it to us</h3><p>Send the completed form to <a href="mailto:{{ data.ORG.apply_email }}">{{ data.ORG.apply_email }}</a>.</p></li>
       <li><h3>Talk with us</h3><p>You will receive the NCCMN constitution and bylaws to review before a phone interview.</p></li>
       <li><h3>Receive your credentials</h3><p>Once accepted, your church is covered by the Network and your ministers receive their credentials.</p></li>
     </ol>
-  </div>
-</section>
-
-<section class="section section--mist">
-  <div class="wrap">
-    <h2 class="section__title">Leadership formation</h2>
-    <div class="trio">
-      <a class="trio__item" href="{{ url('training', lang) }}">
-        <h3>Ministry training library</h3>
-        <p>{{ data.video_count() }} talks on preaching, leadership, Christian education and congregational life, mostly by Rev. Dr. Pablo A. Jiménez. Most are in Spanish.</p>
-      </a>
-      <a class="trio__item" href="{{ url('resources', lang) }}">
-        <h3>Documents for your church</h3>
-        <p>Sample bylaws, commission charters, conflict guides and materials from the CRECE program.</p>
-      </a>
-      <a class="trio__item" href="{{ url('reflections', lang) }}">
-        <h3>Reflections</h3>
-        <p>Devotionals and articles, including the seven-day series “From Worry to Confident Hope” on the Lord’s Prayer.</p>
-      </a>
+    <div class="next__contact">
+      <div class="next__ask">
+        <h3>Rather talk first?</h3>
+        <p>Call our office at <a href="tel:{{ data.ORG.phone_href }}">{{ data.ORG.phone }}</a> or write to <a href="mailto:{{ data.ORG.email }}">{{ data.ORG.email }}</a>. We answer in English or Spanish.</p>
+        <p class="next__actions">
+          <a class="btn btn--light" href="{{ url('contact', lang) }}">Send a message</a>
+          <a class="btn btn--line" href="{{ url('join', lang) }}">Membership in detail</a>
+        </p>
+        {{ m.verify('The phone number and that info@ and apply@ receive mail.') }}
+      </div>
+      <address class="next__office">
+        <strong>Main office</strong>
+        {{ data.ORG.address[0] }}<br>{{ data.ORG.address[1] }}
+      </address>
+      <address class="next__office">
+        <strong>New York office</strong>
+        {{ data.ORG.address_ny[0] }}<br>{{ data.ORG.address_ny[1] }}
+      </address>
     </div>
   </div>
 </section>
-
-{{ m.contact_band(lang, data, url) }}
 {% endblock %}

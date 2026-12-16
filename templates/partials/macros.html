@@ -1,6 +1,48 @@
+{# ---------- the name, word by word (see WORDS and PAGE_WORD in content/data.py) #}
+
+{# Five dots joined by a line, one per word of the name; the dot for `key` is filled. #}
+{% macro thread(key) %}
+{% set words = data.WORDS[lang] %}
+{% set ns = namespace(n=0, word='') %}
+{% for w in words %}{% if w.key == key %}{% set ns.n = loop.index %}{% set ns.word = w.word %}{% endif %}{% endfor %}
+<span class="thread" role="img" aria-label="{% if lang == 'es' %}Palabra {{ ns.n }} de {{ words|length }} del nombre{% else %}Word {{ ns.n }} of {{ words|length }} in the name{% endif %}">{% for w in words %}<i{% if w.key == key %} class="is-on"{% endif %}></i>{% endfor %}</span>
+{% endmacro %}
+
+{# Opening of one home-page chapter: the dots, the word, and one sentence that says what it means here. #}
+{% macro chapter_head(key, claim) %}
+{% set ns = namespace(word='') %}
+{% for w in data.WORDS[lang] %}{% if w.key == key %}{% set ns.word = w.word %}{% endif %}{% endfor %}
+<header class="chapter__head">
+  {{ thread(key) }}
+  <h2 class="chapter__word">{{ ns.word }}</h2>
+  <p class="chapter__claim">{{ claim }}</p>
+</header>
+{% endmacro %}
+
+{# A note for the team, shown only while DRAFT = True in content/data.py. #}
+{% macro verify(text) %}
+{% if data.DRAFT %}<p class="verify"><strong>{{ 'Por confirmar' if lang == 'es' else 'To confirm' }}</strong> {{ text }}</p>{% endif %}
+{% endmacro %}
+
+{# A photo. Give it src (and width/height) once the real picture exists; until then the box
+   that describes the needed photo shows only while DRAFT = True. #}
+{% macro photo(note, src=None, alt='', width=None, height=None) %}
+{% if src %}
+<figure class="photo"><img src="{{ src }}" alt="{{ alt }}"{% if width %} width="{{ width }}"{% endif %}{% if height %} height="{{ height }}"{% endif %} loading="lazy" decoding="async"></figure>
+{% elif data.DRAFT %}
+<div class="photo photo--needed"><p><strong>{{ 'Falta la foto' if lang == 'es' else 'Photo needed' }}</strong> {{ note }}</p></div>
+{% endif %}
+{% endmacro %}
+
 {% macro page_head(title, lead=None, wide=False) %}
+{% set key = data.PAGE_WORD.get(page) %}
 <header class="page-head{% if wide %} page-head--wide{% endif %}">
   <div class="wrap">
+    {% if key %}
+    {% for w in data.WORDS[lang] %}{% if w.key == key %}
+    <p class="page-head__word"><a href="{{ url('home', lang) }}#{{ w.id }}">{{ thread(key) }}<span>{{ w.word }}</span></a></p>
+    {% endif %}{% endfor %}
+    {% endif %}
     <h1>{{ title }}</h1>
     {% if lead %}<p class="lead">{{ lead }}</p>{% endif %}
   </div>
