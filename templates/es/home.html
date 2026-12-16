@@ -2,16 +2,11 @@
 {% import "partials/macros.html" as m with context %}
 {% block title %}Red Nacional de Iglesias y Ministerios Cristianos{% endblock %}
 {% block description %}Contabilidad, exención contributiva 501(c)(3), credenciales ministeriales y plan de retiro para iglesias independientes y sus ministros.{% endblock %}
-{% block head_extra %}
-<script src="/data/atlas-data.js" defer></script>
-<script src="/js/atlas.js" defer></script>
-{% endblock %}
 {% block main %}
 {# La página de inicio lee el nombre palabra por palabra, sobre un mapa vivo del país.
    Cada <section data-view="..."> es una palabra; data-view escoge lo que muestra el mapa detrás
    (ATLAS_VIEWS en content/data.py) y data-side dice de qué lado va el texto.
    El orden de las secciones es el de data.WORDS["es"]. #}
-<div class="atlas" aria-hidden="true"><canvas class="atlas__map"></canvas><canvas class="atlas__net"></canvas></div>
 
 {# ================= Apertura: el nombre ================= #}
 <section class="opening" data-view="opening" data-side="center">

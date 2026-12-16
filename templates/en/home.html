@@ -2,16 +2,11 @@
 {% import "partials/macros.html" as m with context %}
 {% block title %}National Christian Churches & Ministries Network{% endblock %}
 {% block description %}Accounting, 501(c)(3) tax exemption, ministerial credentials and a clergy retirement plan for independent churches and their ministers.{% endblock %}
-{% block head_extra %}
-<script src="/data/atlas-data.js" defer></script>
-<script src="/js/atlas.js" defer></script>
-{% endblock %}
 {% block main %}
 {# The home page reads the name one word at a time, over one living map of the country.
    Each <section data-view="..."> below is one word; data-view picks what the map shows behind it
    (ATLAS_VIEWS in content/data.py) and data-side says which side the text sits on.
    The order of the sections is the order of data.WORDS["en"]. #}
-<div class="atlas" aria-hidden="true"><canvas class="atlas__map"></canvas><canvas class="atlas__net"></canvas></div>
 
 {# ================= Opening: the name ================= #}
 <section class="opening" data-view="opening" data-side="center">

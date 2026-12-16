@@ -552,7 +552,49 @@ html:not(.has-atlas) .sheet { box-shadow: none; }
 .btn--line { background: transparent; border-color: rgba(255, 255, 255, 0.65); color: #fff; }
 .btn--line:hover { background: #fff; border-color: #fff; color: var(--navy); }
 
-/* ---------- inner pages: which word of the name this page belongs to */
+/* ---------- inner pages: a sheet of paper on the living map
+   The title sits on its own sheet with the map beside it; the rest of the page is one wide sheet below.
+   Without the living map (no JavaScript) the pages keep their plain look. */
+.page-head, .content, .subnav, .band, .article { position: relative; z-index: 1; }
+.has-atlas .page-head { background: none; border: 0; display: flex; align-items: center; min-height: clamp(21rem, 56vh, 33rem); padding: clamp(2rem, 5vw, 3.5rem) var(--edge); }
+.has-atlas .page-head > .wrap { width: 100%; padding: 0; }
+html:not(.has-atlas) .page-head .chapter__col { width: auto; }
+html:not(.has-atlas) .page-head .sheet { background: none; border: 0; padding: 0; }
+.page-head .sheet h1 { font-size: var(--step-4); }
+.page-head .sheet .lead { font-size: var(--step-0); line-height: 1.55; }
+.has-atlas .page-head .sheet > :last-child { margin-bottom: 0; }
+
+:root { --edge: clamp(0.6rem, 2.5vw, 2rem); }                /* how much map shows at the sides of a sheet */
+.has-atlas .content { padding: 0 var(--edge) var(--space); }
+.has-atlas .content > .wrap, .has-atlas .article > .wrap { background: var(--paper); border: 1px solid var(--line); border-top: 4px solid var(--navy); padding: clamp(1.5rem, 4vw, 3.25rem); box-shadow: 0 1px 2px rgba(18, 28, 59, 0.06), 0 22px 48px -18px rgba(18, 28, 59, 0.28); }
+/* a narrow sheet lines up with the title sheet above it instead of sitting in the middle */
+.has-atlas .content > .wrap.prose, .has-atlas .content > .wrap.prose-wrap { max-width: 52rem; margin-left: max(0px, calc((100% - var(--wrap)) / 2)); }
+.has-atlas .article { padding: clamp(2rem, 5vw, 3.5rem) var(--edge) var(--space); }
+.has-atlas .article > .wrap { max-width: 50rem; }
+/* the services tabs sit on top of the sheet like index tabs */
+.has-atlas .subnav { background: none; border: 0; padding: 0 var(--edge); }
+.has-atlas .subnav ul { background: var(--paper); border: 1px solid var(--line); border-bottom: 0; padding: 0 clamp(1.5rem, 4vw, 3.25rem); }
+.has-atlas .subnav + .content > .wrap { border-top-width: 1px; border-top-color: var(--line); }
+@media (max-width: 59.99rem) {
+  .has-atlas .page-head { display: block; min-height: 0; padding-top: 40vh; padding-bottom: 1.25rem; }
+}
+
+/* a whole page as one sheet beside the map (affiliates) */
+.chapter--page .sheet h1 { font-size: var(--step-4); }
+.chapter--page .lead { color: var(--muted); }
+.has-atlas .chapter--page { align-items: flex-start; padding: clamp(2rem, 5vw, 3.5rem) var(--edge) var(--space); }
+.has-atlas .chapter--page > .wrap { padding: 0; }
+.affiliates__group { font-size: var(--step-1); margin: 2rem 0 0.25rem; padding-top: 0.9rem; border-top: 2px solid var(--navy); }
+.affiliates--sheet { columns: auto; margin-bottom: 0; }
+.affiliates--sheet li:first-child { border-top: 0; }
+.affiliates--sheet li[data-church] { cursor: default; transition: background-color 0.15s, box-shadow 0.15s; }
+.has-atlas .affiliates--sheet li[data-church]:hover { background: var(--mist); box-shadow: -0.6rem 0 0 var(--mist), 0.6rem 0 0 var(--mist); }
+.has-atlas .affiliates--sheet li[data-church]:hover strong { color: var(--brick); }
+.chapter--page .prose { margin-top: 2rem; padding-top: 1.25rem; border-top: 1px solid var(--line); }
+@media (max-width: 59.99rem) { .has-atlas .chapter--page { padding: 40vh var(--edge) 10vh; } }
+
+/* which word of the name this page belongs to */
+
 .page-head__word { margin: 0 0 1.1rem; }
 .page-head__word a { display: inline-flex; align-items: center; gap: 0.8rem; font: 600 0.95rem/1.2 var(--sans); color: var(--navy); text-decoration: none; }
 .page-head__word a:hover span:last-child { text-decoration: underline; text-underline-offset: 0.18em; }

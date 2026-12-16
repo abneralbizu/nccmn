@@ -189,8 +189,11 @@ def main():
                       trim_blocks=True, lstrip_blocks=True)
     year = datetime.date.today().year
     articles = data.load_articles(ROOT / "content" / "articles")
+    atlas_data = atlas()
+    # the number of each church's dot on the living map (churches with no address have none)
+    church_dot = {c["name"]: i for i, c in enumerate(atlas_data["churches"])}
     common = dict(data=data, url=url, article_url=article_url, year=year,
-                  site_url=SITE_URL, articles=articles, netmap=network_map())
+                  site_url=SITE_URL, articles=articles, netmap=network_map(), church_dot=church_dot)
 
     sitemap = []
 
@@ -223,7 +226,7 @@ def main():
     # the living map's data, as a script so it also loads when the preview is opened from disk
     (OUT / "data").mkdir(exist_ok=True)
     (OUT / "data" / "atlas-data.js").write_text(
-        "window.NCCMN_ATLAS=" + json.dumps(atlas(), separators=(",", ":"), ensure_ascii=False) + ";\n",
+        "window.NCCMN_ATLAS=" + json.dumps(atlas_data, separators=(",", ":"), ensure_ascii=False) + ";\n",
         encoding="utf-8")
 
     # robots + sitemap

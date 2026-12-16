@@ -1,7 +1,7 @@
 /* NCCMN: the living map behind the home page.
 
-   One map of the country sits behind the page. As each word of the name scrolls into view the
-   map moves to what that word is about: the whole country, the Northeast church by church,
+   One map of the country sits behind every page. On the home page, as each word of the name
+   scrolls into view the map moves to what that word is about (an inner page shows one view): the whole country, the Northeast church by church,
    Florida around the main office, and so on. Nothing is fetched from another website: the shapes
    and the churches come from /data/atlas-data.js, which build.py writes.
 
@@ -75,8 +75,11 @@
           var r = col.getBoundingClientRect();
           if (side === 'left') x0 = r.right + 36; else x1 = r.left - 36;
           y0 = top + 36; y1 = vh - 36;
+          /* the top of an inner page is shorter than the screen: keep the subject inside it */
+          if (sec.classList.contains('page-head')) y1 = Math.min(y1, sec.getBoundingClientRect().bottom + window.scrollY - 28);
         } else {
-          y1 = top + (vh - top) * 0.54;       /* on a phone the map shows above the text */
+          /* on a phone the map shows above the text */
+          y1 = top + (vh - top) * (sec.classList.contains('page-head') || sec.classList.contains('chapter--page') ? 0.4 : 0.54);
         }
       }
       var k = Math.min((x1 - x0) / v.w, (y1 - y0) / v.h);
@@ -169,7 +172,7 @@
   }
 
   /* ---------- the network on top: lines, lights, churches, names */
-  var mouse = null, lit = -1, fontReady = false;
+  var mouse = null, lit = -1, pick = -1, fontReady = false;
 
   function drawNet(st, now) {
     var k = vw / st.w, c = Math.cos(st.r), s = Math.sin(st.r);
@@ -247,8 +250,8 @@
     /* names: the main office first, then the biggest groups; a name that would sit on another is left out */
     if (st.labels && st.la > 0.02 && fontReady) {
       var items = [{ p: at(A.offices[0].x, A.offices[0].y), text: A.offices[0].label, hq: true, n: 999 }];
-      if (st.labels === 'towns') items.push({ p: at(A.offices[1].x, A.offices[1].y), text: A.offices[1][lang], n: 998, far: 3.5 });
-      (st.labels === 'places' ? A.places : A.towns).forEach(function (t) {
+      if (st.labels !== 'places') items.push({ p: at(A.offices[1].x, A.offices[1].y), text: A.offices[1][lang], n: 998, far: 3.5 });
+      (st.labels === 'places' ? A.places : st.labels === 'towns' ? A.towns : []).forEach(function (t) {
         items.push({ p: at(t.x, t.y), text: t.label || t[lang], n: t.n });
       });
       items.sort(function (a, b) { return b.n - a.n; });
@@ -281,8 +284,8 @@
     }
 
     /* the mouse over a church shows its name */
-    var over = -1;
-    if (mouse && st.veil < 0.3) {
+    var over = pick;                      /* a name picked in a list on the page wins */
+    if (over < 0 && mouse && st.veil < 0.3) {
       var best = 18 * 18;
       pts.forEach(function (p, i) {
         var d = (p[0] - mouse[0]) * (p[0] - mouse[0]) + (p[1] - mouse[1]) * (p[1] - mouse[1]);
@@ -324,7 +327,7 @@
     var moved = dirty || !prev || prev.x !== st.x || prev.y !== st.y || prev.w !== st.w || prev.r !== st.r;
     if (moved) drawMap(st);
     var alive = st.pulse > 0.01 && st.hub > 0.9 && !still;
-    if (moved || alive || mouse || lastOver >= 0 || lit !== lastLit || !prev || prev.veil !== st.veil || prev.hub !== st.hub || prev.mesh !== st.mesh || prev.la !== st.la) {
+    if (moved || alive || mouse || pick >= 0 || lastOver >= 0 || lit !== lastLit || !prev || prev.veil !== st.veil || prev.hub !== st.hub || prev.mesh !== st.mesh || prev.la !== st.la) {
       lastOver = drawNet(st, now);
       lastLit = lit;
     }
@@ -341,7 +344,7 @@
 
   window.addEventListener('mousemove', function (e) {
     var t = e.target;
-    mouse = (t && t.closest && t.closest('.sheet, .masthead, .footer, .next, .name, .opening__statement')) ? null : [e.clientX, e.clientY];
+    mouse = (t && t.closest && t.closest('.sheet, .masthead, .footer, .next, .name, .opening__statement, .content, .article, .subnav, .band')) ? null : [e.clientX, e.clientY];
   });
   document.addEventListener('mouseleave', function () { mouse = null; });
 
@@ -350,6 +353,13 @@
     var i = Number(row.getAttribute('data-node')) - 1;
     row.addEventListener('mouseenter', function () { lit = i; });
     row.addEventListener('mouseleave', function () { if (lit === i) lit = -1; });
+  });
+
+  /* pointing at a church's name in a list (the affiliates page) lights its dot and shows its name */
+  [].forEach.call(document.querySelectorAll('[data-church]'), function (el) {
+    var i = Number(el.getAttribute('data-church'));
+    el.addEventListener('mouseenter', function () { pick = i; });
+    el.addEventListener('mouseleave', function () { if (pick === i) pick = -1; });
   });
 
   requestAnimationFrame(tick);

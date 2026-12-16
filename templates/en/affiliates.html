@@ -3,21 +3,29 @@
 {% block title %}Affiliated organizations{% endblock %}
 {% block description %}Churches and ministries certified as active members of the National Christian Churches & Ministries Network.{% endblock %}
 {% block main %}
-{{ m.page_head("Affiliated organizations", "The NCCMN Board of Directors endorses, recognizes and certifies the following organizations as active members of the Network.") }}
-<div class="content">
+{# The whole page is one sheet beside the map. data-church on a name is the number of its dot. #}
+<section class="chapter chapter--stage chapter--page" data-view="{{ m.page_view()|trim }}" data-side="left">
   <div class="wrap">
-    {% for g in data.AFFILIATES %}
-    <h2>{{ g.group[lang] }}</h2>
-    <ul class="affiliates">
-      {% for name, place in g["items"] %}
-      <li><strong>{{ name }}</strong>{% if place %}<span>{{ place }}</span>{% endif %}</li>
-      {% endfor %}
-    </ul>
-    {% endfor %}
-    <div class="prose">
-      <p>By publishing this page we certify that the churches and institutions listed are active (charter) members of the National Christian Churches & Ministries Network, with all the privileges and responsibilities that certification grants. We affirm their call to ministry and their commitment to serve God and others.</p>
-      <p>Your organization can join the Network too. <a href="{{ url('join', lang) }}">See the admission process</a>.</p>
+    <div class="chapter__col">
+      <div class="sheet">
+        {{ m.page_word() }}
+        <h1>Affiliated organizations</h1>
+        <p class="lead">The NCCMN Board of Directors endorses, recognizes and certifies the following organizations as active members of the Network.</p>
+        <p class="on-map">On the map: each dot is a member church, placed by its ZIP code or town. Point at a name to find it.</p>
+        {% for g in data.AFFILIATES %}
+        <h2 class="affiliates__group">{{ g.group[lang] }}</h2>
+        <ul class="affiliates affiliates--sheet">
+          {% for name, place in g["items"] %}
+          <li{% if name in church_dot %} data-church="{{ church_dot[name] }}"{% endif %}><strong>{{ name }}</strong>{% if place %}<span>{{ place }}</span>{% endif %}</li>
+          {% endfor %}
+        </ul>
+        {% endfor %}
+        <div class="prose">
+          <p>By publishing this page we certify that the churches and institutions listed are active (charter) members of the National Christian Churches & Ministries Network, with all the privileges and responsibilities that certification grants. We affirm their call to ministry and their commitment to serve God and others.</p>
+          <p>Your organization can join the Network too. <a href="{{ url('join', lang) }}">See the admission process</a>.</p>
+        </div>
+      </div>
     </div>
   </div>
-</div>
+</section>
 {% endblock %}

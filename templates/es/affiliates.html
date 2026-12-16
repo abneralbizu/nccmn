@@ -3,21 +3,29 @@
 {% block title %}Organizaciones afiliadas{% endblock %}
 {% block description %}Iglesias y ministerios certificados como miembros activos de la Red Nacional de Iglesias y Ministerios Cristianos.{% endblock %}
 {% block main %}
-{{ m.page_head("Organizaciones afiliadas", "La Junta de Directores de NCCMN avala, reconoce y certifica a las siguientes organizaciones como miembros activos de la Red.") }}
-<div class="content">
+{# The whole page is one sheet beside the map. data-church on a name is the number of its dot. #}
+<section class="chapter chapter--stage chapter--page" data-view="{{ m.page_view()|trim }}" data-side="left">
   <div class="wrap">
-    {% for g in data.AFFILIATES %}
-    <h2>{{ g.group[lang] }}</h2>
-    <ul class="affiliates">
-      {% for name, place in g["items"] %}
-      <li><strong>{{ name }}</strong>{% if place %}<span>{{ place }}</span>{% endif %}</li>
-      {% endfor %}
-    </ul>
-    {% endfor %}
-    <div class="prose">
-      <p>Con la publicación de esta página certificamos que las iglesias e instituciones mencionadas son miembros activos (charter members) de la Red Nacional de Iglesias y Ministerios Cristianos, con todos los privilegios y responsabilidades que otorga dicha certificación. Afirmamos su llamado al ministerio y su compromiso de servir a Dios y a los demás.</p>
-      <p>Su organización también puede formar parte de la Red. <a href="{{ url('join', lang) }}">Conozca el proceso de admisión</a>.</p>
+    <div class="chapter__col">
+      <div class="sheet">
+        {{ m.page_word() }}
+        <h1>Organizaciones afiliadas</h1>
+        <p class="lead">La Junta de Directores de NCCMN avala, reconoce y certifica a las siguientes organizaciones como miembros activos de la Red.</p>
+        <p class="on-map">En el mapa: cada punto es una iglesia miembro, ubicada por su código postal o su pueblo. Señale un nombre para encontrarla.</p>
+        {% for g in data.AFFILIATES %}
+        <h2 class="affiliates__group">{{ g.group[lang] }}</h2>
+        <ul class="affiliates affiliates--sheet">
+          {% for name, place in g["items"] %}
+          <li{% if name in church_dot %} data-church="{{ church_dot[name] }}"{% endif %}><strong>{{ name }}</strong>{% if place %}<span>{{ place }}</span>{% endif %}</li>
+          {% endfor %}
+        </ul>
+        {% endfor %}
+        <div class="prose">
+          <p>Con la publicación de esta página certificamos que las iglesias e instituciones mencionadas son miembros activos (charter members) de la Red Nacional de Iglesias y Ministerios Cristianos, con todos los privilegios y responsabilidades que otorga dicha certificación. Afirmamos su llamado al ministerio y su compromiso de servir a Dios y a los demás.</p>
+          <p>Su organización también puede formar parte de la Red. <a href="{{ url('join', lang) }}">Conozca el proceso de admisión</a>.</p>
+        </div>
+      </div>
     </div>
   </div>
-</div>
+</section>
 {% endblock %}

@@ -17,6 +17,8 @@ an attacker to log into or exploit. The site is plain HTML files.
 | `templates/es/` | Spanish pages, one file per page (`about.html` = Nosotros, `churches.html` = Servicios para iglesias…). |
 | `templates/en/` | The same pages in English. |
 | `templates/base.html` | Header, menu, footer and language switch shared by every page. |
+| `static/js/atlas.js` | The living map behind every page. |
+| `content/atlas_shapes.json` | The map's shapes (coast, states, lakes). Made by `tools/make_atlas.py`; rarely changes. |
 | `content/data.py` | Lists used in several places: contact info, leaders, affiliated churches, documents, videos, articles. |
 | `content/articles/` | The text of each reflection/blog post. |
 | `static/` | CSS, fonts, logo, PDFs. Copied into `site/` as-is. |
@@ -45,6 +47,16 @@ flies to what that word is about, and the text for that word sits on a sheet of 
 The five small dots at the top of each sheet (and at the top of every inner page) show which word you are in.
 `WORDS` in `content/data.py` sets the order of the words in each language, and `PAGE_WORD` says which word
 each inner page belongs to.
+
+### The inner pages
+
+Every other page uses the same idea: the page's title sits on a sheet with the living map beside it, and the
+rest of the page is one wide sheet laid over the map. The map shows the view of the word the page belongs to
+(`PAGE_WORD`): the services pages show the churches around New York, Training and Resources show Florida
+around the main office, Reflections and Prayer keep the map faded, and so on. Two pages have their own view
+(`PAGE_VIEW`): Contact shows the two offices, and Affiliated organizations shows every church, with each name
+in the list lighting its dot on the map. The shared pieces are `page_head` in `templates/partials/macros.html`
+and the "inner pages" part of `static/css/site.css`; a new page that calls `m.page_head(...)` gets all of it.
 
 ### The living map
 

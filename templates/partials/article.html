@@ -3,7 +3,7 @@
 {% block title %}{{ article.title }}{% endblock %}
 {% block description %}{{ article.body|striptags|truncate(155, True, '…') }}{% endblock %}
 {% block main %}
-<article class="article">
+<article class="article" data-view="christian" data-side="center">
   <div class="wrap">
     <header class="article__head">
       <p class="article__meta"><a href="{{ url('reflections', lang) }}">{{ T.all_reflections }}</a></p>

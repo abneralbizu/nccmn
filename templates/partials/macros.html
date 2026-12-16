@@ -34,17 +34,27 @@
 {% endif %}
 {% endmacro %}
 
-{% macro page_head(title, lead=None, wide=False) %}
+{# The top of an inner page: its title on a sheet, with the living map beside it.
+   The map shows the view of the word the page belongs to (PAGE_WORD), unless PAGE_VIEW names another. #}
+{% macro page_word() %}
 {% set key = data.PAGE_WORD.get(page) %}
-<header class="page-head{% if wide %} page-head--wide{% endif %}">
+{% if key %}{% for w in data.WORDS[lang] %}{% if w.key == key %}
+<p class="page-head__word"><a href="{{ url('home', lang) }}#{{ w.id }}">{{ thread(key) }}<span>{{ w.word }}</span></a></p>
+{% endif %}{% endfor %}{% endif %}
+{% endmacro %}
+
+{% macro page_view() %}{{ data.PAGE_VIEW.get(page) or data.PAGE_WORD.get(page) or 'opening' }}{% endmacro %}
+
+{% macro page_head(title, lead=None, wide=False) %}
+<header class="page-head{% if wide %} page-head--wide{% endif %}" data-view="{{ page_view()|trim }}" data-side="left">
   <div class="wrap">
-    {% if key %}
-    {% for w in data.WORDS[lang] %}{% if w.key == key %}
-    <p class="page-head__word"><a href="{{ url('home', lang) }}#{{ w.id }}">{{ thread(key) }}<span>{{ w.word }}</span></a></p>
-    {% endif %}{% endfor %}
-    {% endif %}
-    <h1>{{ title }}</h1>
-    {% if lead %}<p class="lead">{{ lead }}</p>{% endif %}
+    <div class="chapter__col">
+      <div class="sheet">
+        {{ page_word() }}
+        <h1>{{ title }}</h1>
+        {% if lead %}<p class="lead">{{ lead }}</p>{% endif %}
+      </div>
+    </div>
   </div>
 </header>
 {% endmacro %}
