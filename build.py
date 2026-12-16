@@ -190,10 +190,24 @@ def main():
     year = datetime.date.today().year
     articles = data.load_articles(ROOT / "content" / "articles")
     atlas_data = atlas()
+    # the living map's data, as a script so it also loads when the preview is opened from disk
+    (OUT / "data").mkdir(exist_ok=True)
+    (OUT / "data" / "atlas-data.js").write_text(
+        "window.NCCMN_ATLAS=" + json.dumps(atlas_data, separators=(",", ":"), ensure_ascii=False) + ";\n",
+        encoding="utf-8")
+
+    def asset(path):
+        """The address of a stylesheet or script, stamped with a short code made from its contents
+        (/css/site.css?v=3f2a91c07b). When the file changes the code changes, so a browser can never
+        show a new page with an old stylesheet it had saved from an earlier visit."""
+        import hashlib
+        return path + "?v=" + hashlib.sha1((OUT / path.lstrip("/")).read_bytes()).hexdigest()[:10]
+
     # the number of each church's dot on the living map (churches with no address have none)
     church_dot = {c["name"]: i for i, c in enumerate(atlas_data["churches"])}
     common = dict(data=data, url=url, article_url=article_url, year=year,
-                  site_url=SITE_URL, articles=articles, netmap=network_map(), church_dot=church_dot)
+                  site_url=SITE_URL, articles=articles, netmap=network_map(), church_dot=church_dot,
+                  asset=asset)
 
     sitemap = []
 
@@ -222,12 +236,6 @@ def main():
         env.get_template("partials/404.html").render(
             lang="es", page="404", path="/404.html", alt_path="/en/",
             noindex=True, **common), encoding="utf-8")
-
-    # the living map's data, as a script so it also loads when the preview is opened from disk
-    (OUT / "data").mkdir(exist_ok=True)
-    (OUT / "data" / "atlas-data.js").write_text(
-        "window.NCCMN_ATLAS=" + json.dumps(atlas_data, separators=(",", ":"), ensure_ascii=False) + ";\n",
-        encoding="utf-8")
 
     # robots + sitemap
     (OUT / "robots.txt").write_text(

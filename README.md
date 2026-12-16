@@ -90,6 +90,10 @@ once the site is on Netlify (the PDFs are left out of `preview` to keep it small
 
 ## Making a change
 
+The build stamps the stylesheet and the scripts with a short code made from their contents
+(`/css/site.css?v=3f2a91c07b`). You never set it by hand. It is there so that, after an update, nobody's browser
+shows the new pages with an old stylesheet it had saved from an earlier visit.
+
 1. Edit the file (for example, a phone number lives in `content/data.py` under `ORG`).
 2. Rebuild: `pip install jinja2` (first time only), then `python3 build.py`
 3. The build stops and lists the problem if any internal link is broken.

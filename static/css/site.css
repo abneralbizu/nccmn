@@ -108,7 +108,7 @@ address { font-style: normal; }
 @media (max-width: 68rem) {
   .brand__long { display: none; }
 }
-@media (max-width: 63rem) {      /* below this the menu no longer fits beside the logo */
+@media (max-width: 67.99rem) {   /* below this the menu no longer fits beside the logo (the Spanish menu is the longer one) */
   .js .menu-toggle {
     display: inline-flex; align-items: center; gap: 0.5rem;
     font: 600 1rem/1 var(--sans); color: var(--navy);
