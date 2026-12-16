@@ -31,8 +31,10 @@ LEADERS = [
 ]
 
 # ------------------------------------------------------------------ draft markers
-# While True, the pages show small "To confirm" notes and the boxes that say which photo is
-# still needed. Set to False before nccmn.org goes public; the notes and empty boxes disappear.
+# Notes for the team ("To confirm") and the boxes that say which photo is still needed.
+#   DRAFT = True   the notes are in the pages but hidden. Add ?draft=1 to any address to see them
+#                  (for example https://nccmn.org/en/?draft=1). Everyone else sees the clean site.
+#   DRAFT = False  the notes are left out of the pages completely. Use this once everything is confirmed.
 DRAFT = True
 
 # ------------------------------------------------------------------ the name, word by word
@@ -133,23 +135,43 @@ def locate(address):
 #   pulse  1 = small lights travel along the lines
 #   glow   1 = every church shines as a soft light (no lines)
 #   labels "places" = city names, "towns" = the town of each church, "offices" = the two offices, "" = none
+#   caption  the sentence shown on the map itself, in each language
 ATLAS_VIEWS = {
-    "opening":    {"fit": None, "veil": 0.7, "hub": 0, "mesh": 0, "pulse": 0, "labels": ""},
-    "national":   {"fit": None, "veil": 0, "hub": 1, "mesh": 0, "pulse": 0, "labels": "places"},
-    "network":    {"fit": (-99.0, 26.0, -70.0, 45.0), "veil": 0, "hub": 1, "mesh": 1, "pulse": 1, "labels": "places"},
-    "churches":   {"fit": (-74.6, 40.4, -73.3, 41.2), "veil": 0, "hub": 1, "mesh": 0, "pulse": 0, "labels": "towns"},
-    "ministries": {"fit": (-82.6, 28.0, -80.9, 30.4), "veil": 0, "hub": 1, "mesh": 0, "pulse": 1, "labels": "towns"},
-    "christian":  {"fit": (-99.0, 26.0, -70.0, 45.0), "veil": 0, "hub": 0, "mesh": 0, "pulse": 0, "glow": 1, "labels": "places"},
+    "opening":    {"fit": None, "veil": 0, "hub": 1, "mesh": 0, "pulse": 0, "labels": "",
+                   "caption": {"en": "The whole country. Each line runs from our main office in Winter Springs, Florida, to a member church.",
+                               "es": "Todo el país. Cada línea va de nuestra oficina central en Winter Springs, Florida, a una iglesia miembro."}},
+    "national":   {"fit": None, "veil": 0, "hub": 1, "mesh": 0, "pulse": 0, "labels": "places",
+                   "caption": {"en": "The cities where the Network has member churches today.",
+                               "es": "Las ciudades donde la Red tiene iglesias miembro hoy."}},
+    "network":    {"fit": (-99.0, 26.0, -70.0, 45.0), "veil": 0, "hub": 1, "mesh": 1, "pulse": 1, "labels": "places",
+                   "caption": {"en": "Every member church with an address on file, joined to the office and to its nearest neighbors.",
+                               "es": "Cada iglesia miembro con dirección registrada, unida a la oficina y a sus vecinas más cercanas."}},
+    "churches":   {"fit": (-74.6, 40.4, -73.3, 41.2), "veil": 0, "hub": 1, "mesh": 0, "pulse": 0, "labels": "towns",
+                   "caption": {"en": "New York City and the towns around it. Each dot is a member church, placed by ZIP code or town.",
+                               "es": "La ciudad de Nueva York y los pueblos vecinos. Cada punto es una iglesia miembro, ubicada por código postal o pueblo."}},
+    "ministries": {"fit": (-82.6, 28.0, -80.9, 30.4), "veil": 0, "hub": 1, "mesh": 0, "pulse": 1, "labels": "towns",
+                   "caption": {"en": "Florida, around the main office in Winter Springs. The lights travel from the office out to each church.",
+                               "es": "Florida, alrededor de la oficina central en Winter Springs. Las luces viajan de la oficina a cada iglesia."}},
+    "christian":  {"fit": (-99.0, 26.0, -70.0, 45.0), "veil": 0, "hub": 0, "mesh": 0, "pulse": 0, "glow": 1, "labels": "places",
+                   "caption": {"en": "Every member church, shown as a light.",
+                               "es": "Cada iglesia miembro, como una luz."}},
     # inner pages
-    "affiliates": {"fit": (-99.0, 26.0, -70.0, 45.0), "veil": 0, "hub": 1, "mesh": 0, "pulse": 0, "labels": "places"},
-    "offices":    {"fit": (-83.0, 27.5, -72.0, 42.0), "veil": 0, "hub": 0, "mesh": 0, "pulse": 0, "labels": "offices"},
-    "plain":      {"fit": None, "veil": 0, "hub": 1, "mesh": 0, "pulse": 0, "labels": ""},     # pages with no word (privacy…)
+    "affiliates": {"fit": (-99.0, 26.0, -70.0, 45.0), "veil": 0, "hub": 1, "mesh": 0, "pulse": 0, "labels": "places",
+                   "caption": {"en": "Each dot is a member church, placed by ZIP code or town.",
+                               "es": "Cada punto es una iglesia miembro, ubicada por código postal o pueblo."}},
+    "offices":    {"fit": (-83.0, 27.5, -72.0, 42.0), "veil": 0, "hub": 0, "mesh": 0, "pulse": 0, "labels": "offices",
+                   "caption": {"en": "Our two offices: Winter Springs, Florida, and New York.",
+                               "es": "Nuestras dos oficinas: Winter Springs, Florida, y Nueva York."}},
+    "plain":      {"fit": None, "veil": 0, "hub": 1, "mesh": 0, "pulse": 0, "labels": "",     # pages with no word (privacy…)
+                   "caption": {"en": "Member churches, each joined to our main office in Winter Springs, Florida.",
+                               "es": "Las iglesias miembro, cada una unida a nuestra oficina central en Winter Springs, Florida."}},
 }
 
 # ------------------------------------------------------------------ affiliates
 AFFILIATES = [
     {"group": {"es": "Iglesia Evangélica Discípulos de Jesucristo (IEDJ)",
                "en": "Iglesia Evangélica Discípulos de Jesucristo (IEDJ)"},
+     "short": {"es": "IEDJ", "en": "IEDJ"},
      "items": [
         ("Iglesia R.E.D. (Restaurados en Dios) IEDJ, Inc.", "41 Park St., Manchester, CT 06040"),
         ("Iglesia Evangélica Discípulos de Jesucristo Jehová Shalom", "142 Fairfield Ave., Hartford, CT 06114"),
@@ -170,6 +192,7 @@ AFFILIATES = [
         ("IEDJ – Iglesia Fe y Esperanza", "Ocala, FL"),
      ]},
     {"group": {"es": "Iglesias M.I.", "en": "M.I. churches"},
+     "short": {"es": "Iglesias M.I.", "en": "M.I. churches"},
      "items": [
         ("Latin Pentecostal Church of God Inc.", ""),
         ("Iglesia de Dios Pentecostal M.I. Arca de Salvación", ""),
@@ -180,6 +203,7 @@ AFFILIATES = [
         ("Iglesia de Dios Pentecostal M.I. Rosa de Sarón", ""),
      ]},
     {"group": {"es": "Otros ministerios relacionados", "en": "Other related ministries"},
+     "short": {"es": "Otros ministerios", "en": "Other ministries"},
      "items": [
         ("Journey Church Inc.", "Fern Park, FL"),
         ("Christian Church The Way to Heaven", "Bronx, NY"),
@@ -195,6 +219,18 @@ AFFILIATES = [
 
 def affiliate_count():
     return sum(len(g["items"]) for g in AFFILIATES)
+
+
+def affiliate_states():
+    """The states named in the affiliates' addresses (", NY" …), for "in 6 states" on the home page."""
+    import re
+    found = set()
+    for g in AFFILIATES:
+        for _, addr in g["items"]:
+            m = re.search(r",\s*([A-Z]{2})(?:\s+\d{5})?\s*$", addr or "")
+            if m:
+                found.add(m.group(1))
+    return sorted(found)
 
 
 # ------------------------------------------------------------------ documents
@@ -425,6 +461,15 @@ VIDEO_COLLECTIONS = [
         ("Ubuntu: a bilingual sermon", "yt", "-0qCepWQ8Dw"),
      ]},
 ]
+
+
+# The four collections of talks featured on the home page (ids from VIDEO_COLLECTIONS above).
+FEATURED_TALKS = ["como-predicar", "liderazgo", "educacion-cristiana", "revitalization"]
+
+
+def featured_talks():
+    by_id = {c["id"]: c for c in VIDEO_COLLECTIONS}
+    return [by_id[i] for i in FEATURED_TALKS]
 
 
 def video_count():

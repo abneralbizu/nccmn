@@ -6,7 +6,7 @@
 {{ m.page_head("Contact us", "For information about our services, membership or credentials, send us a message or call the main office.") }}
 <div class="content">
   <div class="wrap contact-grid">
-    <form class="form" name="contact" method="POST" action="{{ url('thanks', lang) }}" data-netlify="true" netlify-honeypot="bot-field">
+    <form class="form" id="call" name="contact" method="POST" action="{{ url('thanks', lang) }}" data-netlify="true" netlify-honeypot="bot-field">
       <input type="hidden" name="form-name" value="contact">
       <input type="hidden" name="idioma" value="en">
       {{ m.honeypot() }}
@@ -18,6 +18,7 @@
         <label for="c-topic">Topic</label>
         <select id="c-topic" name="tema">
           <option>Membership for my church</option>
+          <option data-topic="call">An introductory call</option>
           <option>Ministerial credentials</option>
           <option>501(c)(3) tax exemption</option>
           <option>Retirement plan</option>

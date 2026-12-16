@@ -29,24 +29,29 @@ an attacker to log into or exploit. The site is plain HTML files.
 
 ## How the home page is organized
 
-The home page reads the name one word at a time: **National, Christian, Churches, Ministries, Network**
-(in Spanish: **Red, Nacional, Iglesias, Ministerios, Cristianos**). The name opens the page, with a red
-thread joining the five words like the network in the logo.
+Top to bottom:
 
-Behind the whole page sits **one living map of the country**. As each word scrolls into view, the map
-flies to what that word is about, and the text for that word sits on a sheet of paper beside it:
+1. **The opening.** What NCCMN does in one sentence, the two main buttons, and three facts (501(c)(3) coverage,
+   the number of affiliated organizations and states, English and Spanish). The numbers are counted from
+   `AFFILIATES` in `content/data.py`, so they stay right when the list changes.
+2. **The bar with the five words** of the name: National, Christian, Churches, Ministries, Network (in Spanish:
+   Red, Nacional, Iglesias, Ministerios, Cristianos). It stays at the top while you read and shows which part you
+   are in. `WORDS` in `content/data.py` sets the order in each language.
+3. **One part per word.** Behind the whole page sits one living map of the country. As each word scrolls into
+   view the map flies to what that word is about, and the text sits on a sheet of paper beside it:
 
 | Word | What the map shows | What the sheet says | Where the content comes from |
 |---|---|---|---|
-| National / Nacional | The whole country, a line from the main office to each church | The table of places | `MAP_PLACES`, `HQ` in `content/data.py` |
+| National / Nacional | The whole country, a line from the main office to each church | The list of places | `MAP_PLACES`, `HQ` |
 | Christian / Cristianos | Every member church shown as a soft light, no lines | Why the Network exists, prayer, reflections | text in `templates/<lang>/home.html`; `ARTICLES` |
 | Churches / Iglesias | New York City and nearby, one dot per church | The services, listed like a ledger; 501(c)(3) coverage | text in `templates/<lang>/home.html` |
-| Ministries / Ministerios | Florida around the main office, lights travelling out to each church | Services for ministers; the training library | `VIDEO_COLLECTIONS` |
-| Network / Red | The eastern half of the country, churches joined to the office and to each other | The member churches by name | `AFFILIATES` |
+| Ministries / Ministerios | Florida around the main office, lights travelling out to each church | Services for ministers; four featured collections of talks | `FEATURED_TALKS`, `VIDEO_COLLECTIONS` |
+| Network / Red | The eastern half of the country, churches joined to the office and to each other | The member churches in three tabs | `AFFILIATES` (the tab names are each group's `short`) |
 
-The five small dots at the top of each sheet (and at the top of every inner page) show which word you are in.
-`WORDS` in `content/data.py` sets the order of the words in each language, and `PAGE_WORD` says which word
-each inner page belongs to.
+4. **How to join.** Two ways to start side by side (request an intro call, or download the application), then
+   the four steps. "Request an intro call" opens the contact form with that topic already chosen.
+
+`PAGE_WORD` in `content/data.py` says which word each inner page belongs to.
 
 ### The inner pages
 
@@ -73,13 +78,19 @@ and the "inner pages" part of `static/css/site.css`; a new page that calls `m.pa
   remake that file if you change the map's projection or the close-up areas: see `tools/make_atlas.py`.
   Sources, all public domain: U.S. Census Bureau cartographic boundaries (1:500,000) and Natural Earth (1:10m).
   ZIP-code points come from the public table in the npm package `zipcodes`.
+* **On the map itself** there is a short caption (the `caption` of each view in `ATLAS_VIEWS`), a legend whose
+  items switch the churches and the lines on and off, and a card for one church at a time. A visitor opens the
+  card by clicking or tapping a dot, by pressing "Browse the churches" and stepping through with Previous and
+  Next (this works with the keyboard alone), or by pressing a church's name in a list on the page.
 * **Without JavaScript, or when printing,** the page shows the still map instead. Visitors who ask their
   device for less motion get the same views without the flying and without the moving lights.
 * The code is `static/js/atlas.js` (about 350 lines, no libraries).
 
-**Draft notes.** While `DRAFT = True` in `content/data.py`, the pages show small "To confirm" notes and
-"Photo needed" boxes. Set `DRAFT = False` before nccmn.org goes public and they disappear. To add a real
-photo, save it in `static/img/` and give it to the box in `home.html`, for example
+**Draft notes.** The small "To confirm" notes and "Photo needed" boxes are hidden from visitors. To see them,
+add `?draft=1` to any address, for example `https://nccmn.org/en/?draft=1`; the links on the page keep it as you
+move around. They are controlled by `DRAFT` in `content/data.py`: while it is `True` the notes are in the pages
+(hidden); set it to `False` once everything is confirmed and they are left out completely. To add a real photo,
+save it in `static/img/` and give it to the box in `home.html`, for example
 `{{ m.photo('...', src='/img/congregation.jpg', alt='Members of ... after Sunday service', width=1200, height=900) }}`.
 
 ## Looking at the site on your computer

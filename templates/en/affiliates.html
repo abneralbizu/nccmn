@@ -11,12 +11,11 @@
         {{ m.page_word() }}
         <h1>Affiliated organizations</h1>
         <p class="lead">The NCCMN Board of Directors endorses, recognizes and certifies the following organizations as active members of the Network.</p>
-        <p class="on-map">On the map: each dot is a member church, placed by its ZIP code or town. Point at a name to find it.</p>
         {% for g in data.AFFILIATES %}
         <h2 class="affiliates__group">{{ g.group[lang] }}</h2>
         <ul class="affiliates affiliates--sheet">
           {% for name, place in g["items"] %}
-          <li{% if name in church_dot %} data-church="{{ church_dot[name] }}"{% endif %}><strong>{{ name }}</strong>{% if place %}<span>{{ place }}</span>{% endif %}</li>
+          <li>{% if name in church_dot %}<button type="button" class="dir__church" data-church="{{ church_dot[name] }}" title="Show on the map"><strong>{{ name }}</strong></button>{% else %}<strong>{{ name }}</strong>{% endif %}{% if place %}<span>{{ place }}</span>{% endif %}</li>
           {% endfor %}
         </ul>
         {% endfor %}

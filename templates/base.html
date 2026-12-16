@@ -63,7 +63,7 @@
 
 <main id="main">
 {# the living map: it stays behind the page; each page says what it shows with data-view (see macros.page_head) #}
-<div class="atlas" aria-hidden="true"><canvas class="atlas__map"></canvas><canvas class="atlas__net"></canvas></div>
+<div class="atlas"><canvas class="atlas__map" aria-hidden="true"></canvas><canvas class="atlas__net" aria-hidden="true"></canvas></div>
 {% block main %}{% endblock %}
 </main>
 

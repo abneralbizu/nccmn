@@ -107,7 +107,7 @@ def atlas():
     # churches: one dot each. Churches that share a ZIP code or town are fanned out a little
     # (under a kilometre) so every one of them shows.
     churches, taken = [], {(ny_lon, ny_lat): 1}
-    for g in data.AFFILIATES:
+    for gi, g in enumerate(data.AFFILIATES):
         for name, addr in g["items"]:
             spot = data.locate(addr)
             if not spot:
@@ -119,7 +119,9 @@ def atlas():
             if n:
                 a = 2.4 * n
                 x += 0.85 * math.cos(a); y += 0.85 * math.sin(a)
-            churches.append({"x": round(x, 2), "y": round(y, 2), "name": name, "town": town, "lon": lon, "lat": lat})
+            import re
+            churches.append({"x": round(x, 2), "y": round(y, 2), "name": name, "town": town, "lon": lon, "lat": lat,
+                             "g": gi, "addr": addr, "zip": 1 if re.search(r"\d{5}\s*$", addr) and re.search(r"(\d{5})\s*$", addr).group(1) in data.GEO_POINTS else 0})
 
     # a line from the main office to each church, gently curved
     links = []
@@ -170,12 +172,13 @@ def atlas():
             turn, cx, cy, fw, fh = 0.0, 150.0, 40.0, 5000.0, 3050.0     # the whole country, with room for names in the east
         views[key] = {"x": r1(cx), "y": r1(cy), "w": r1(fw), "h": r1(fh), "turn": round(turn, 4),
                       "veil": v["veil"], "hub": v["hub"], "mesh": v["mesh"], "pulse": v["pulse"],
-                      "glow": v.get("glow", 0), "labels": v["labels"]}
+                      "glow": v.get("glow", 0), "labels": v["labels"], "caption": v["caption"]}
 
     for c in churches:
         del c["lon"], c["lat"]
     return {"shapes": shapes, "offices": offices, "churches": churches, "links": links, "mesh": mesh,
-            "places": places, "towns": town_labels, "views": views}
+            "places": places, "towns": town_labels, "views": views,
+            "groups": [g["group"] for g in data.AFFILIATES]}
 
 
 
@@ -258,8 +261,8 @@ def main():
     pages = len(list(OUT.rglob("*.html")))
     print(f"Built {pages} pages into {OUT}")
     if data.DRAFT:
-        print("Note: DRAFT = True in content/data.py, so the pages show the 'To confirm' notes and the "
-              "'Photo needed' boxes. Set it to False before the site goes public.")
+        print("Note: DRAFT = True in content/data.py. The 'To confirm' notes and 'Photo needed' boxes are in the "
+              "pages but hidden; add ?draft=1 to an address to see them. Set DRAFT = False to leave them out.")
     if broken:
         print("Broken internal links:")
         for b in broken:

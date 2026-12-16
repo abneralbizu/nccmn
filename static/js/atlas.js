@@ -5,6 +5,9 @@
    Florida around the main office, and so on. Nothing is fetched from another website: the shapes
    and the churches come from /data/atlas-data.js, which build.py writes.
 
+   On the map itself there is a caption, a legend whose items switch on and off, and a card for one
+   church at a time: click or tap a dot, or use the Browse button and step through with the keyboard.
+
    The page works without this file (a still map is shown instead). People who ask their device
    for less motion get the same views without the flying and without the moving lights. */
 (function () {
@@ -62,34 +65,156 @@
     vw = window.innerWidth; vh = window.innerHeight;
     dpr = Math.min(window.devicePixelRatio || 1, 2);
     [mapC, netC].forEach(function (c) { c.width = Math.round(vw * dpr); c.height = Math.round(vh * dpr); });
-    var head = document.querySelector('.masthead');
-    var top = head ? head.getBoundingClientRect().height : 0;
+    var head = document.querySelector('.masthead'), rail = document.querySelector('.rail');
+    var mast = head ? head.getBoundingClientRect().height : 0;
     var wide = vw >= 960;
+    /* the legend starts open only where there is room for it: the home page on a wide screen */
+    legend.hidden = legendOpen === null ? !(wide && rail) : !legendOpen;
+    legendBtn.setAttribute('aria-expanded', String(!legend.hidden));
     cams = sections.map(function (sec) {
       var v = A.views[sec.getAttribute('data-view')], side = sec.getAttribute('data-side') || 'center';
-      var col = sec.querySelector('.chapter__col');
+      var col = sec.querySelector('.chapter__col') || sec.querySelector('.wrap');
+      var top = mast + (rail && rail.parentNode.contains(sec) ? rail.offsetHeight : 0);
       /* the free part of the screen, where the subject of the map should sit */
-      var x0 = 20, x1 = vw - 20, y0 = top + 20, y1 = vh - 20;
+      var x0 = 20, x1 = vw - 20, y0 = top + 20, y1 = vh - 20, bar = null;
       if (side !== 'center' && col) {
         if (wide) {
           var r = col.getBoundingClientRect();
           if (side === 'left') x0 = r.right + 36; else x1 = r.left - 36;
-          y0 = top + 36; y1 = vh - 36;
+          y0 = top + 30; y1 = vh - 30;
           /* the top of an inner page is shorter than the screen: keep the subject inside it */
-          if (sec.classList.contains('page-head')) y1 = Math.min(y1, sec.getBoundingClientRect().bottom + window.scrollY - 28);
+          if (sec.classList.contains('page-head')) y1 = Math.min(y1, sec.getBoundingClientRect().bottom + window.scrollY - 24);
         } else {
           /* on a phone the map shows above the text */
+          x0 = 10; x1 = vw - 10; y0 = top + 10;
           y1 = top + (vh - top) * (sec.classList.contains('page-head') || sec.classList.contains('chapter--page') ? 0.4 : 0.54);
+        }
+        /* the map's own caption and legend sit at the bottom of the free part; the subject stays above them */
+        var bw = Math.min(480, x1 - x0);
+        if (bw >= 220 && (wide || !sec.classList.contains('opening'))) {     /* on a phone the opening sheet covers the map */
+          caption.textContent = v.caption[lang];
+          ui.hidden = false; ui.style.width = bw + 'px';
+          var bh = ui.offsetHeight;
+          bar = { left: side === 'right' && wide ? x1 - bw : x0, top: y1 - bh, width: bw };
+          y1 -= bh + 14;
+        }
+      } else if (col && wide) {
+        /* a centred reading sheet (articles): the caption goes in the left margin if there is room */
+        var m = col.getBoundingClientRect().left - 44;
+        if (m >= 230) {
+          caption.textContent = v.caption[lang];
+          ui.hidden = false; ui.style.width = Math.min(320, m) + 'px';
+          bar = { left: 20, top: vh - 24 - ui.offsetHeight, width: Math.min(320, m) };
         }
       }
       var k = Math.min((x1 - x0) / v.w, (y1 - y0) / v.h);
       /* which point of the map ends up in the very middle of the screen */
       var ox = (vw / 2 - (x0 + x1) / 2) / k, oy = (vh / 2 - (y0 + y1) / 2) / k;
       var c = Math.cos(-v.turn), s = Math.sin(-v.turn);
-      return { x: v.x + ox * c - oy * s, y: v.y + ox * s + oy * c, w: vw / k, r: v.turn, v: v, free: [x0, y0, x1, y1] };
+      return { x: v.x + ox * c - oy * s, y: v.y + ox * s + oy * c, w: vw / k, r: v.turn, v: v, free: [x0, y0, x1, y1], bar: bar };
     });
+    shown = -1;            /* place the bar again for the part in view */
     dirty = true;
   }
+
+  /* ---------- on the map itself: a caption, a legend that switches things on and off, a card for one church */
+  var T = lang === 'en' ? {
+    map: 'Map', legend: 'Legend', browse: 'Browse the churches', hq: 'Main office, Winter Springs', ny: 'New York office',
+    churches: 'Member church', hub: 'Line from the main office', mesh: 'Line from church to church',
+    of: ' of ', here: ' on this map', prev: 'Previous', next: 'Next', close: 'Close', card: 'Church on the map',
+    zip: 'Placed on the map by ZIP code, not by street address.', town: 'Placed on the map by town. No ZIP code on file.'
+  } : {
+    map: 'Mapa', legend: 'Leyenda', browse: 'Recorrer las iglesias', hq: 'Oficina central, Winter Springs', ny: 'Oficina de Nueva York',
+    churches: 'Iglesia miembro', hub: 'Línea desde la oficina central', mesh: 'Línea de iglesia a iglesia',
+    of: ' de ', here: ' en este mapa', prev: 'Anterior', next: 'Siguiente', close: 'Cerrar', card: 'Iglesia en el mapa',
+    zip: 'Ubicada en el mapa por código postal, no por dirección exacta.', town: 'Ubicada en el mapa por pueblo. No hay código postal registrado.'
+  };
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
+  function button(cls, text) { var b = el('button', cls, text); b.type = 'button'; return b; }
+
+  var ui = el('section', 'mapbar'); ui.setAttribute('aria-label', T.map); ui.hidden = true;
+  var caption = el('p', 'mapbar__caption');
+  var row = el('div', 'mapbar__row');
+  var legendBtn = button('mapbar__btn', T.legend), browseBtn = button('mapbar__btn', T.browse);
+  var legend = el('ul', 'mapbar__legend'); legend.id = 'map-legend'; legendBtn.setAttribute('aria-controls', 'map-legend');
+  var legendOpen = null;                      /* null = open on a wide screen, closed on a phone */
+  var layers = { churches: null, hub: null, mesh: null }, layerBtn = {};   /* null = whatever the view shows */
+  [['hq', 0], ['ny', 0], ['churches', 1], ['hub', 1], ['mesh', 1]].forEach(function (it) {
+    var li = el('li'), key = el('span', 'key key--' + (it[0] === 'churches' ? 'church' : it[0]));
+    if (it[1]) {
+      var b = button('', ''); b.appendChild(key); b.appendChild(document.createTextNode(T[it[0]]));
+      b.addEventListener('click', function () {
+        layers[it[0]] = b.getAttribute('aria-pressed') === 'true' ? false : true;
+        syncLegend(); dirty = true;
+      });
+      layerBtn[it[0]] = b; li.appendChild(b);
+    } else { li.appendChild(key); li.appendChild(document.createTextNode(T[it[0]])); }
+    legend.appendChild(li);
+  });
+  row.appendChild(legendBtn); row.appendChild(browseBtn);
+  ui.appendChild(caption); ui.appendChild(row); ui.appendChild(legend);
+  root.appendChild(ui);
+  legendBtn.addEventListener('click', function () { legendOpen = legend.hidden; measure(); });
+
+  function layerOn(name, view) {
+    if (layers[name] !== null) return layers[name];
+    return name === 'churches' ? true : view[name] >= 0.5;
+  }
+  function syncLegend() {
+    var v = cams[Math.max(0, shown)] ? cams[Math.max(0, shown)].v : cams[0].v;
+    Object.keys(layerBtn).forEach(function (k) { layerBtn[k].setAttribute('aria-pressed', String(!!layerOn(k, v))); });
+  }
+
+  var card = el('aside', 'mapcard'); card.setAttribute('aria-label', T.card); card.hidden = true;
+  var cardCount = el('p', 'mapcard__count'), cardName = el('h3'), cardGroup = el('p'), cardAddr = el('p'), cardHow = el('p', 'mapcard__how');
+  cardName.tabIndex = -1; cardCount.setAttribute('aria-live', 'polite');
+  var cardNav = el('div', 'mapcard__nav'), prevBtn = button('', T.prev), nextBtn = button('', T.next), closeBtn = button('mapcard__close', '\u00d7');
+  closeBtn.setAttribute('aria-label', T.close);
+  cardNav.appendChild(prevBtn); cardNav.appendChild(nextBtn);
+  [closeBtn, cardCount, cardName, cardGroup, cardAddr, cardHow, cardNav].forEach(function (e) { card.appendChild(e); });
+  document.body.appendChild(card);
+  var opener = null, lastPts = [], lastFree = [0, 0, 0, 0];
+
+  /* the churches that can be seen right now, top to bottom; if the chosen one is not among them, all of them */
+  function onMap(i) {
+    var list = [];
+    lastPts.forEach(function (p, j) { if (p[0] > lastFree[0] - 20 && p[0] < lastFree[2] + 20 && p[1] > lastFree[1] - 20 && p[1] < lastFree[3] + 20) list.push(j); });
+    list.sort(function (a, b) { return lastPts[a][1] - lastPts[b][1] || lastPts[a][0] - lastPts[b][0]; });
+    if (!list.length || (i >= 0 && list.indexOf(i) < 0)) list = A.churches.map(function (c, j) { return j; });
+    return list;
+  }
+  function showChurch(i, from, focus) {
+    var ch = A.churches[i], list = onMap(i);
+    if (from !== undefined) opener = from;
+    pick = i;
+    cardCount.textContent = (list.indexOf(i) + 1) + T.of + list.length + T.here;
+    cardName.textContent = ch.name;
+    cardGroup.textContent = A.groups[ch.g][lang];
+    cardAddr.textContent = ch.addr;
+    cardHow.textContent = ch.zip ? T.zip : T.town;
+    card.hidden = false;
+    placeCard();
+    if (focus !== false) cardName.focus();
+    dirty = true;
+  }
+  function placeCard() {
+    if (card.hidden) return;
+    var b = cams[Math.max(0, shown)] && cams[Math.max(0, shown)].bar, h = card.offsetHeight;
+    if (b) { card.style.left = Math.max(12, Math.min(vw - card.offsetWidth - 12, b.left)) + 'px'; card.style.top = Math.max(96, b.top - h - 10) + 'px'; }
+    else { card.style.left = '20px'; card.style.top = Math.max(96, vh - h - 24) + 'px'; }
+  }
+  function closeCard() {
+    if (card.hidden) return;
+    card.hidden = true; pick = -1; dirty = true;
+    if (opener && document.contains(opener)) opener.focus();
+    opener = null;
+  }
+  function step(d) { var list = onMap(pick), at = list.indexOf(pick); showChurch(list[(at + d + list.length) % list.length], undefined, false); }
+  prevBtn.addEventListener('click', function () { step(-1); });
+  nextBtn.addEventListener('click', function () { step(1); });
+  closeBtn.addEventListener('click', closeCard);
+  browseBtn.addEventListener('click', function () { showChurch(onMap(-1)[0], browseBtn); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeCard(); });
 
   /* how far down the page we are, counted in parts: 0 = opening, 1 = first word, 1.5 = half way to the second… */
   function progress() {
@@ -172,7 +297,7 @@
   }
 
   /* ---------- the network on top: lines, lights, churches, names */
-  var mouse = null, lit = -1, pick = -1, fontReady = false;
+  var mouse = null, lit = -1, pick = -1, hovered = -1, fontReady = false;
 
   function drawNet(st, now) {
     var k = vw / st.w, c = Math.cos(st.r), s = Math.sin(st.r);
@@ -184,29 +309,32 @@
     var dot = 2.8 + zoom * 2.6;
 
     var pts = A.churches.map(function (ch) { return at(ch.x, ch.y); });
+    lastPts = pts; lastFree = st.free;
+    var hubA = layers.hub === null ? st.hub : (layers.hub ? 1 : 0), meshA = layers.mesh === null ? st.mesh : (layers.mesh ? 1 : 0);
+    var dots = layers.churches !== false;
 
-    if (st.mesh > 0.01) {
-      n.globalAlpha = st.mesh * 0.4; n.strokeStyle = NAVY; n.lineWidth = 1;
+    if (meshA > 0.01) {
+      n.globalAlpha = meshA * 0.4; n.strokeStyle = NAVY; n.lineWidth = 1;
       n.beginPath();
       A.mesh.forEach(function (e) { n.moveTo(pts[e[0]][0], pts[e[0]][1]); n.lineTo(pts[e[1]][0], pts[e[1]][1]); });
       n.stroke();
     }
 
     var curves = A.links.map(function (l) { return [at(l[0], l[1]), at(l[2], l[3]), at(l[4], l[5])]; });
-    if (st.hub > 0.01) {
+    if (hubA > 0.01) {
       n.strokeStyle = BRICK; n.lineWidth = 1.15 + zoom * 0.4; n.globalAlpha = 0.55 + zoom * 0.15;
       curves.forEach(function (q) {
         n.beginPath(); n.moveTo(q[0][0], q[0][1]); n.quadraticCurveTo(q[1][0], q[1][1], q[2][0], q[2][1]);
-        if (st.hub < 0.999) {                 /* the line is still being drawn */
+        if (hubA < 0.999) {                   /* the line is still being drawn */
           var len = Math.hypot(q[1][0] - q[0][0], q[1][1] - q[0][1]) + Math.hypot(q[2][0] - q[1][0], q[2][1] - q[1][1]);
-          n.setLineDash([len * st.hub, len * 2]);
+          n.setLineDash([len * hubA, len * 2]);
         }
         n.stroke();
       });
       n.setLineDash([]);
     }
 
-    if (st.pulse > 0.01 && st.hub > 0.9 && !still) {       /* small lights travelling out from the office */
+    if (st.pulse > 0.01 && hubA > 0.9 && !still) {       /* small lights travelling out from the office */
       n.fillStyle = BRICK;
       curves.forEach(function (q, i) {
         var u = (now / 5200 + i * 0.173) % 1, v = 1 - u;
@@ -218,7 +346,7 @@
     }
 
     /* every church as a soft light; where churches are close together the lights add up */
-    if (st.glow > 0.01) {
+    if (st.glow > 0.01 && dots) {
       var reach = 34 + zoom * 30;
       pts.forEach(function (p, i) {
         if (p[0] < -reach || p[0] > vw + reach || p[1] < -reach || p[1] > vh + reach) return;
@@ -233,7 +361,7 @@
     /* churches */
     n.globalAlpha = 1;
     n.lineWidth = 1.2; n.strokeStyle = '#fff'; n.fillStyle = NAVY;
-    pts.forEach(function (p) { n.beginPath(); n.arc(p[0], p[1], dot, 0, 6.2832); n.fill(); n.stroke(); });
+    if (dots) pts.forEach(function (p) { n.beginPath(); n.arc(p[0], p[1], dot, 0, 6.2832); n.fill(); n.stroke(); });
 
     /* offices: the main office in brick with a ring, the New York office as an open ring */
     var boxes = [];
@@ -296,25 +424,32 @@
       });
     }
 
-    /* the mouse over a church shows its name */
-    var over = pick;                      /* a name picked in a list on the page wins */
-    if (over < 0 && mouse && st.veil < 0.3) {
-      var best = 18 * 18;
+    /* the church under the mouse gets a ring; the church chosen (click, tap or the Browse button) gets its name too */
+    var over = -1;
+    if (mouse && dots && st.veil < 0.3) {
+      var best = 20 * 20;
       pts.forEach(function (p, i) {
         var d = (p[0] - mouse[0]) * (p[0] - mouse[0]) + (p[1] - mouse[1]) * (p[1] - mouse[1]);
         if (d < best) { best = d; over = i; }
       });
     }
-    if (over >= 0 && fontReady) {
-      var ch = A.churches[over], hp = pts[over];
+    hovered = over;
+    [over, pick].forEach(function (i, which) {
+      if (i < 0 || (which === 0 && i === pick)) return;
+      var hp = pts[i];
       n.globalAlpha = 1; n.fillStyle = BRICK; n.strokeStyle = '#fff'; n.lineWidth = 1.5;
       n.beginPath(); n.arc(hp[0], hp[1], dot + 2, 0, 6.2832); n.fill(); n.stroke();
-      n.font = '600 13px ' + FONT; n.textBaseline = 'middle';
-      var tw = n.measureText(ch.name).width + 20, tx = Math.max(8, Math.min(vw - tw - 8, hp[0] - tw / 2)), ty = hp[1] - dot - 36;
-      if (ty < 90) ty = hp[1] + dot + 10;
-      n.fillStyle = NAVY; n.fillRect(tx, ty, tw, 26);
-      n.fillStyle = '#fff'; n.fillText(ch.name, tx + 10, ty + 13.5);
-    }
+      n.strokeStyle = BRICK; n.lineWidth = 2;
+      n.beginPath(); n.arc(hp[0], hp[1], dot + 7, 0, 6.2832); n.stroke();
+      if (which === 1 && fontReady) {
+        var name = A.churches[i].name;
+        n.font = '600 13px ' + FONT; n.textBaseline = 'middle';
+        var tw = n.measureText(name).width + 20, tx = Math.max(8, Math.min(vw - tw - 8, hp[0] - tw / 2)), ty = hp[1] - dot - 40;
+        if (ty < 96) ty = hp[1] + dot + 14;
+        n.fillStyle = NAVY; n.fillRect(tx, ty, tw, 26);
+        n.fillStyle = '#fff'; n.fillText(name, tx + 10, ty + 13.5);
+      }
+    });
 
     if (st.veil > 0.005) { n.globalAlpha = st.veil; n.fillStyle = '#fff'; n.fillRect(0, 0, vw, vh); }
     n.globalAlpha = 1;
@@ -322,7 +457,7 @@
   }
 
   /* ---------- the loop */
-  var cur = -1, lastT = 0, dirty = true, prev = null, lastOver = -1, lastLit = -1;
+  var cur = -1, lastT = 0, dirty = true, prev = null, lastOver = -1, lastLit = -1, shown = -1;
 
   function tick(now) {
     requestAnimationFrame(tick);
@@ -337,11 +472,22 @@
     }
     lastT = now;
     var st = state(cur);
+    var now_ = Math.max(0, Math.min(cams.length - 1, Math.round(cur)));
+    if (now_ !== shown) {                    /* a new part of the page: its caption, its legend, its place for the bar */
+      var first = shown < 0;
+      shown = now_;
+      if (!first) layers = { churches: null, hub: null, mesh: null };
+      var cb = cams[shown].bar;
+      ui.hidden = !cb;
+      if (cb) { caption.textContent = cams[shown].v.caption[lang]; ui.style.left = cb.left + 'px'; ui.style.top = cb.top + 'px'; ui.style.width = cb.width + 'px'; }
+      syncLegend(); placeCard();
+    }
     var moved = dirty || !prev || prev.x !== st.x || prev.y !== st.y || prev.w !== st.w || prev.r !== st.r;
     if (moved) drawMap(st);
     var alive = ((st.pulse > 0.01 && st.hub > 0.9) || st.glow > 0.01) && !still;
-    if (moved || alive || mouse || pick >= 0 || lastOver >= 0 || lit !== lastLit || !prev || prev.veil !== st.veil || prev.hub !== st.hub || prev.mesh !== st.mesh || prev.la !== st.la) {
+    if (moved || alive || mouse || lastOver >= 0 || lit !== lastLit || !prev || prev.veil !== st.veil || prev.hub !== st.hub || prev.mesh !== st.mesh || prev.la !== st.la) {
       lastOver = drawNet(st, now);
+      root.style.cursor = hovered >= 0 ? 'pointer' : '';
       lastLit = lit;
     }
     prev = st; dirty = false;
@@ -355,24 +501,32 @@
     document.fonts.load('600 13px "Libre Franklin"').then(function () { fontReady = true; dirty = true; }, function () { fontReady = true; dirty = true; });
   } else { fontReady = true; }
 
+  function nearest(x, y, reach) {
+    var best = reach * reach, hit = -1;
+    lastPts.forEach(function (p, i) { var d = (p[0] - x) * (p[0] - x) + (p[1] - y) * (p[1] - y); if (d < best) { best = d; hit = i; } });
+    return hit;
+  }
   window.addEventListener('mousemove', function (e) {
-    var t = e.target;
-    mouse = (t && t.closest && t.closest('.sheet, .masthead, .footer, .next, .name, .opening__statement, .content, .article, .subnav, .band')) ? null : [e.clientX, e.clientY];
+    mouse = (root.contains(e.target) && !ui.contains(e.target)) ? [e.clientX, e.clientY] : null;
   });
   document.addEventListener('mouseleave', function () { mouse = null; });
-
-  /* pointing at a row of the "where the Network is" table lights that place on the map */
-  [].forEach.call(document.querySelectorAll('.places tr[data-node]'), function (row) {
-    var i = Number(row.getAttribute('data-node')) - 1;
-    row.addEventListener('mouseenter', function () { lit = i; });
-    row.addEventListener('mouseleave', function () { if (lit === i) lit = -1; });
+  /* click or tap a church on the map */
+  root.addEventListener('click', function (e) {
+    if (ui.contains(e.target) || layers.churches === false) return;
+    var hit = nearest(e.clientX, e.clientY, 24);
+    if (hit >= 0) showChurch(hit, null); else closeCard();
   });
 
-  /* pointing at a church's name in a list (the affiliates page) lights its dot and shows its name */
-  [].forEach.call(document.querySelectorAll('[data-church]'), function (el) {
-    var i = Number(el.getAttribute('data-church'));
-    el.addEventListener('mouseenter', function () { pick = i; });
-    el.addEventListener('mouseleave', function () { if (pick === i) pick = -1; });
+  /* pointing at a place in the "where the Network is" list lights that place on the map */
+  [].forEach.call(document.querySelectorAll('.places [data-node]'), function (item) {
+    var i = Number(item.getAttribute('data-node')) - 1;
+    item.addEventListener('mouseenter', function () { lit = i; });
+    item.addEventListener('mouseleave', function () { if (lit === i) lit = -1; });
+  });
+
+  /* a church's name in a list on the page is a button: it shows that church on the map */
+  [].forEach.call(document.querySelectorAll('button[data-church]'), function (b) {
+    b.addEventListener('click', function () { showChurch(Number(b.getAttribute('data-church')), b); });
   });
 
   requestAnimationFrame(tick);

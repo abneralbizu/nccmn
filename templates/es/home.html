@@ -3,42 +3,46 @@
 {% block title %}Red Nacional de Iglesias y Ministerios Cristianos{% endblock %}
 {% block description %}Contabilidad, exención contributiva 501(c)(3), credenciales ministeriales y plan de retiro para iglesias independientes y sus ministros.{% endblock %}
 {% block main %}
-{# La página de inicio lee el nombre palabra por palabra, sobre un mapa vivo del país.
-   Cada <section data-view="..."> es una palabra; data-view escoge lo que muestra el mapa detrás
-   (ATLAS_VIEWS en content/data.py) y data-side dice de qué lado va el texto.
-   El orden de las secciones es el de data.WORDS["es"]. #}
+{# The home page, top to bottom:
+     1. the opening: what NCCMN does, the two main buttons and three facts
+     2. a bar with the five words of the name, which stays at the top and shows where you are
+     3. one part per word, each a sheet beside the living map (data-view picks what the map shows,
+        ATLAS_VIEWS in content/data.py; data-side says which side the sheet sits on)
+     4. how to join
+   The order of the five parts is the order of data.WORDS[lang]. #}
 
-{# ================= Apertura: el nombre ================= #}
-<section class="opening" data-view="opening" data-side="center">
+{# ================= Opening ================= #}
+<section class="opening" data-view="opening" data-side="left">
   <div class="wrap">
-    <nav class="name" aria-label="El nombre, palabra por palabra">
-      <svg class="name__thread" aria-hidden="true" focusable="false">
-        <line x1="0%" y1="10%" x2="5%" y2="30%" pathLength="1"/>
-        <line x1="5%" y1="30%" x2="10%" y2="50%" pathLength="1"/>
-        <line x1="10%" y1="50%" x2="1%" y2="70%" pathLength="1"/>
-        <line x1="1%" y1="70%" x2="3.5%" y2="90%" pathLength="1"/>
-      </svg>
-      <ol class="name__list">
-        <li class="name__row name__row--1"><a href="#red"><span class="name__word">Red</span> <span class="name__gloss">Personas que trabajan juntas, para que ninguna iglesia cargue sola.</span></a></li>
-        <li class="name__row name__row--2"><a href="#nacional"><span class="name__word">Nacional</span> <span class="name__gloss">El alcance de todo un país: iglesias desde Rochester hasta Austin.</span></a></li>
-        <li class="name__row name__row--3"><a href="#iglesias"><span class="name__word"><span class="name__particle">de</span> Iglesias</span> <span class="name__gloss">Lugares hechos para estar juntos, donde la gente encuentra una comunidad.</span></a></li>
-        <li class="name__row name__row--4"><a href="#ministerios"><span class="name__word"><span class="name__particle">y</span> Ministerios</span> <span class="name__gloss">Donde se enseña, se muestra y se sirve.</span></a></li>
-        <li class="name__row name__row--5"><a href="#cristianos"><span class="name__word">Cristianos</span> <span class="name__gloss">Para quienes siguen a Cristo y la obra que se les ha confiado.</span></a></li>
-      </ol>
-    </nav>
-
-    <div class="opening__statement">
-      <div>
+    <div class="chapter__col opening__col">
+      <div class="sheet">
+        <p class="opening__org">Red Nacional de Iglesias y Ministerios Cristianos</p>
         <h1 class="opening__title">Donde la administración está al servicio de la misión</h1>
         <p class="opening__lead">NCCMN se encarga de la contabilidad, la exención contributiva, las credenciales y el retiro de iglesias independientes, para que pastores y líderes puedan dedicarse a su llamado.</p>
-      </div>
-      <div class="opening__actions">
-        <a class="btn" href="#unase">Unir mi iglesia a la Red</a>
-        <a class="btn btn--ghost" href="{{ url('churches', lang) }}">Ver los servicios</a>
+        <p class="opening__actions">
+          <a class="btn" href="#unase">Unir mi iglesia a la Red</a>
+          <a class="btn btn--ghost" href="{{ url('churches', lang) }}">Ver los servicios</a>
+        </p>
+        <dl class="trust">
+          <div><dt>501(c)(3)</dt><dd>Las iglesias miembro quedan cubiertas bajo NCCMN, organización matriz ante el IRS.</dd></div>
+          <div><dt>{{ data.affiliate_count() }}</dt><dd>organizaciones afiliadas en {{ data.affiliate_states()|length }} estados</dd></div>
+          <div><dt>Español e inglés</dt><dd>Le respondemos en cualquiera de los dos idiomas.</dd></div>
+        </dl>
       </div>
     </div>
   </div>
 </section>
+
+<div class="story">
+<nav class="rail" aria-label="El nombre, palabra por palabra">
+  <div class="wrap">
+    <ol class="rail__list">
+      {% for w in data.WORDS[lang] %}
+      <li><a href="#{{ w.id }}"><i></i><span>{{ w.word }}</span></a></li>
+      {% endfor %}
+    </ol>
+  </div>
+</nav>
 
 {# ================= red ================= #}
 <section class="chapter chapter--stage" id="red" data-view="network" data-side="right">
@@ -46,16 +50,19 @@
     <div class="chapter__col">
       <div class="sheet">
         {{ m.chapter_head('network', 'Personas que trabajan juntas, para que ninguna iglesia cargue sola.') }}
-        <p class="on-map">En el mapa: cada iglesia miembro con dirección registrada, unida a la oficina y a sus vecinas más cercanas.</p>
         <p>La Junta de Directores de NCCMN avala, reconoce y certifica a estas organizaciones como miembros activos de la Red.</p>
-        <div class="roster">
+        {# Three groups. With JavaScript they become tabs and each list shows its first names with a "show all" button;
+           without it the three lists simply follow one another. A name with a dot on the map is a button that shows it there. #}
+        <div class="dir" data-dir data-label="Organizaciones afiliadas por grupo" data-more="Ver todas" data-less="Ver menos">
           {% for g in data.AFFILIATES %}
-          <details class="roster__group"{% if loop.first %} open{% endif %}>
-            <summary><span class="roster__name">{{ g.group[lang] }}</span> <span class="roster__count">{{ g["items"]|length }}</span></summary>
-            <ul>
-              {% for name, place in g["items"] %}<li>{{ name }}</li>{% endfor %}
+          <section class="dir__panel" data-short="{{ g.short[lang] }}" data-count="{{ g["items"]|length }}">
+            <h3 class="dir__title">{{ g.group[lang] }} <span>{{ g["items"]|length }}</span></h3>
+            <ul class="dir__grid">
+              {% for name, place in g["items"] %}
+              <li>{% if name in church_dot %}<button type="button" class="dir__church" data-church="{{ church_dot[name] }}" title="Ver en el mapa">{{ name }}</button>{% else %}<span>{{ name }}</span>{% endif %}</li>
+              {% endfor %}
             </ul>
-          </details>
+          </section>
           {% endfor %}
         </div>
         <p class="sheet__note"><a href="{{ url('affiliates', lang) }}">Organizaciones afiliadas, con sus direcciones</a></p>
@@ -70,18 +77,14 @@
     <div class="chapter__col">
       <div class="sheet">
         {{ m.chapter_head('national', 'Una oficina que respalda a iglesias en seis estados.') }}
-        <p class="on-map">En el mapa: todo el país. Cada línea va de nuestra oficina central en Winter Springs, Florida, a una iglesia miembro.</p>
         <p>Tenemos personal en distintos puntos de los Estados Unidos. La oficina central está en Winter Springs, Florida, y hay una segunda oficina en Nueva York. Las iglesias y ministerios que servimos se encuentran en Connecticut, Nueva York, Nueva Jersey, Pensilvania, Florida y Texas.</p>
-        <table class="places">
-          <caption>Dónde está la Red hoy</caption>
-          <thead><tr><th scope="col">Lugar</th><th scope="col">Iglesias y ministerios</th></tr></thead>
-          <tbody>
-            {% for p in data.MAP_PLACES %}
-            <tr data-node="{{ loop.index }}"><th scope="row">{{ p.label }}</th><td>{{ p.count }}</td></tr>
-            {% endfor %}
-          </tbody>
-        </table>
-        <p class="sheet__note">{{ data.affiliate_count() }} organizaciones afiliadas en total, contando las que sirven en línea o no tienen dirección fija. <a href="{{ url('affiliates', lang) }}">Véalas todas</a></p>
+        <h3 class="places__title">Dónde está la Red hoy</h3>
+        <ul class="places">
+          {% for p in data.MAP_PLACES %}
+          <li data-node="{{ loop.index }}"><span>{{ p.label }}</span><b>{{ p.count }}<span class="vh"> iglesias y ministerios</span></b></li>
+          {% endfor %}
+        </ul>
+        <p class="sheet__note">{{ data.affiliate_count() }} organizaciones afiliadas en total, contando las que sirven en línea o no tienen dirección fija.</p>
         <div class="atlas-off">{% include "partials/netmap.html" %}</div>
         {{ m.verify('Que la lista de iglesias afiliadas siga vigente.') }}
       </div>
@@ -95,7 +98,6 @@
     <div class="chapter__col">
       <div class="sheet">
         {{ m.chapter_head('churches', 'Una iglesia es el lugar donde la gente se reúne. Nosotros atendemos la administración que hay detrás.') }}
-        <p class="on-map">En el mapa: la ciudad de Nueva York y los pueblos vecinos. Cada punto es una iglesia miembro, ubicada por su código postal, o por su pueblo cuando no hay código postal registrado. Señale un punto para ver su nombre.</p>
         <div class="ledger">
           <h3 class="ledger__group">Finanzas y cumplimiento</h3>
           <dl class="ledger__rows">
@@ -133,7 +135,6 @@
     <div class="chapter__col">
       <div class="sheet">
         {{ m.chapter_head('ministries', 'Ministrar es enseñar, mostrar y servir. Acompañamos a quienes lo hacen.') }}
-        <p class="on-map">En el mapa: Florida, alrededor de la oficina central en Winter Springs. Las luces viajan de la oficina a cada iglesia.</p>
         <h3>A quien ministra</h3>
         <dl class="plain-list">
           <div><dt>Credenciales</dt><dd>Cada congregación miembro recibe credenciales para dos ministros ordenados y dos comisionados o licenciados.</dd></div>
@@ -143,14 +144,16 @@
         </dl>
         <p><a class="textlink" href="{{ url('ministers', lang) }}">Servicios para ministros</a></p>
         <h3>A quien enseña</h3>
-        <p>{{ data.video_count() }} charlas sobre predicación, liderazgo, educación cristiana y vida congregacional, en su mayoría por el Rev. Dr. Pablo A. Jiménez.</p>
-        <ol class="syllabus">
-          {% for c in data.VIDEO_COLLECTIONS %}
-          <li><a href="{{ url('training', lang) }}#{{ c.id }}">{{ c.title[lang] }}</a><span>{{ c.videos|length }} <span class="vh">charlas</span></span></li>
+        <p>{{ data.video_count() }} charlas sobre predicación, liderazgo, educación cristiana y vida congregacional, en su mayoría por el Rev. Dr. Pablo A. Jiménez. Cuatro puntos de partida:</p>
+        <ul class="talks">
+          {% for c in data.featured_talks() %}
+          <li><a href="{{ url('training', lang) }}#{{ c.id }}"><strong>{{ c.title[lang] }}</strong><span>{{ c.intro[lang] }}</span><small>{{ c.videos|length }} charlas{% if c.lang != lang %}, {{ data.UI[lang].in_english if c.lang == 'en' else data.UI[lang].in_spanish }}{% endif %}</small></a></li>
           {% endfor %}
-        </ol>
+        </ul>
+        <p><a class="textlink" href="{{ url('training', lang) }}">Vea las {{ data.video_count() }} charlas en el catálogo de formación</a></p>
         <p class="sheet__note">También gratis para toda iglesia: <a href="{{ url('resources', lang) }}#documentos">modelos de reglamento y documentos administrativos</a>, los <a href="{{ url('resources', lang) }}#crece">talleres CRECE</a> y el <a href="{{ url('resources', lang) }}#cine-foro">Cine Foro</a>.</p>
         {{ m.photo('Un taller o sesión de formación, o un ministro al recibir sus credenciales.') }}
+        {{ m.verify('Las cuatro colecciones de charlas destacadas se escogieron para este borrador (FEATURED_TALKS en content/data.py). Escoja las cuatro que quiera primero.') }}
       </div>
     </div>
   </div>
@@ -162,7 +165,6 @@
     <div class="chapter__col">
       <div class="sheet">
         {{ m.chapter_head('christian', 'La administración no es la misión. Está a su servicio.') }}
-        <p class="on-map">En el mapa: cada iglesia miembro, como una luz.</p>
         <p class="christian__why">Muchas iglesias independientes, sobre todo congregaciones hispanas, cargan solas con la contabilidad, los impuestos, los seguros y los requisitos legales. Ese peso le quita tiempo al pastor y energía a la misión. NCCMN existe para llevar esa carga junto a ellas.</p>
         <p>Las buenas prácticas financieras y legales fortalecen el ministerio y protegen a la congregación. Es una manera de cuidar a quienes siguen juntos a Cristo.</p>
         <ul class="quiet-links">
@@ -175,27 +177,37 @@
     </div>
   </div>
 </section>
+</div>
 
-{# ================= Próximo paso (sólido: aquí termina el mapa) ================= #}
+{# ================= How to join (solid: the map ends here) ================= #}
 <section class="chapter chapter--dark next" id="unase" data-atlas-end>
   <div class="wrap">
     <h2 class="next__title">Cómo unir su iglesia a la Red</h2>
-    <ol class="next__steps">
-      <li><h3>Descargue la solicitud</h3><p><a href="{{ data.DOCS.membership_app }}" download>Solicitud de membresía</a> (PDF, 7 págs., en inglés).</p></li>
-      <li><h3>Envíela por correo electrónico</h3><p>Mándela completa a <a href="mailto:{{ data.ORG.apply_email }}">{{ data.ORG.apply_email }}</a>.</p></li>
-      <li><h3>Converse con nosotros</h3><p>Recibirá la constitución y el reglamento de NCCMN para revisarlos antes de una entrevista telefónica.</p></li>
-      <li><h3>Reciba sus credenciales</h3><p>Al ser aceptada, su iglesia queda bajo la cobertura de la Red y sus ministros reciben sus credenciales.</p></li>
-    </ol>
-    <div class="next__contact">
-      <div class="next__ask">
-        <h3>¿Prefiere conversar primero?</h3>
-        <p>Llame a nuestra oficina al <a href="tel:{{ data.ORG.phone_href }}">{{ data.ORG.phone }}</a> o escriba a <a href="mailto:{{ data.ORG.email }}">{{ data.ORG.email }}</a>. Le respondemos en español o en inglés.</p>
-        <p class="next__actions">
-          <a class="btn btn--light" href="{{ url('contact', lang) }}">Escribirnos</a>
-          <a class="btn btn--line" href="{{ url('join', lang) }}">La membresía en detalle</a>
-        </p>
-        {{ m.verify('El teléfono, y que info@ y apply@ reciban correo.') }}
+    <p class="next__lead">Empiece con una conversación o vaya directo a la solicitud.</p>
+    <div class="ways">
+      <div class="way">
+        <h3>Converse primero con nosotros</h3>
+        <p>Haga sus preguntas antes de solicitar. Le respondemos en español o en inglés.</p>
+        <p class="way__act"><a class="btn btn--light" href="{{ url('contact', lang) }}#call">Pedir una llamada de introducción</a>
+          <span>o llame al <a href="tel:{{ data.ORG.phone_href }}">{{ data.ORG.phone }}</a></span></p>
       </div>
+      <div class="way">
+        <h3>Vaya directo a la solicitud</h3>
+        <p>Un formulario PDF de 7 páginas, en inglés, para iglesias, ministerios e iglesias en formación.</p>
+        <p class="way__act"><a class="btn btn--line" href="{{ data.DOCS.membership_app }}" download>Descargar la solicitud (PDF)</a></p>
+      </div>
+    </div>
+    <div class="path">
+      <h3 class="path__title">Los cuatro pasos</h3>
+      <ol class="path__steps">
+        <li><h4>Llene la solicitud</h4><p>La solicitud de membresía, de 7 páginas.</p></li>
+        <li><h4>Envíela por correo electrónico</h4><p>Mándela completa a <a href="mailto:{{ data.ORG.apply_email }}">{{ data.ORG.apply_email }}</a>.</p></li>
+        <li><h4>Revisión y entrevista</h4><p>Recibirá la constitución y el reglamento de NCCMN para revisarlos antes de una entrevista telefónica.</p></li>
+        <li><h4>Bienvenida a la Red</h4><p>Al ser aceptada, su iglesia queda bajo la cobertura de la Red y sus ministros reciben sus credenciales.</p></li>
+      </ol>
+      <p class="path__more"><a href="{{ url('join', lang) }}">La membresía en detalle</a></p>
+    </div>
+    <div class="next__contact">
       <address class="next__office">
         <strong>Oficina central</strong>
         {{ data.ORG.address[0] }}<br>{{ data.ORG.address[1] }}
@@ -204,7 +216,17 @@
         <strong>Oficina de Nueva York</strong>
         {{ data.ORG.address_ny[0] }}<br>{{ data.ORG.address_ny[1] }}
       </address>
+      <p class="next__office">
+        <strong>Teléfono</strong>
+        <a href="tel:{{ data.ORG.phone_href }}">{{ data.ORG.phone }}</a>
+      </p>
+      <p class="next__office">
+        <strong>Correo</strong>
+        <a href="mailto:{{ data.ORG.email }}">{{ data.ORG.email }}</a>
+      </p>
     </div>
+    {{ m.verify('El teléfono, y que info@ y apply@ reciban correo.') }}
+    {{ m.verify('Se añadió «Una llamada de introducción» como tema en el formulario de contacto. Confirme quién atiende esas solicitudes.') }}
   </div>
 </section>
 {% endblock %}

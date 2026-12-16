@@ -19,18 +19,19 @@
 </header>
 {% endmacro %}
 
-{# A note for the team, shown only while DRAFT = True in content/data.py. #}
+{# A note for the team. It is in the page only while DRAFT = True in content/data.py, and even then it
+   stays hidden unless the address ends in ?draft=1 (see static/js/site.js). #}
 {% macro verify(text) %}
-{% if data.DRAFT %}<p class="verify"><strong>{{ 'Por confirmar' if lang == 'es' else 'To confirm' }}</strong> {{ text }}</p>{% endif %}
+{% if data.DRAFT %}<p class="verify draft-only"><strong>{{ 'Por confirmar' if lang == 'es' else 'To confirm' }}</strong> {{ text }}</p>{% endif %}
 {% endmacro %}
 
-{# A photo. Give it src (and width/height) once the real picture exists; until then the box
-   that describes the needed photo shows only while DRAFT = True. #}
+{# A photo. Give it src (and width/height) once the real picture exists; until then the box that
+   describes the needed photo follows the same rule as the notes above. #}
 {% macro photo(note, src=None, alt='', width=None, height=None) %}
 {% if src %}
 <figure class="photo"><img src="{{ src }}" alt="{{ alt }}"{% if width %} width="{{ width }}"{% endif %}{% if height %} height="{{ height }}"{% endif %} loading="lazy" decoding="async"></figure>
 {% elif data.DRAFT %}
-<div class="photo photo--needed"><p><strong>{{ 'Falta la foto' if lang == 'es' else 'Photo needed' }}</strong> {{ note }}</p></div>
+<div class="photo photo--needed draft-only"><p><strong>{{ 'Falta la foto' if lang == 'es' else 'Photo needed' }}</strong> {{ note }}</p></div>
 {% endif %}
 {% endmacro %}
 
