@@ -157,18 +157,21 @@
 </section>
 
 {# ================= cristianos ================= #}
-<section class="chapter chapter--stage chapter--center" id="cristianos" data-view="christian" data-side="center">
+<section class="chapter chapter--stage" id="cristianos" data-view="christian" data-side="right">
   <div class="wrap">
     <div class="chapter__col">
-      {{ m.chapter_head('christian', 'La administración no es la misión. Está a su servicio.') }}
-      <p class="christian__why">Muchas iglesias independientes, sobre todo congregaciones hispanas, cargan solas con la contabilidad, los impuestos, los seguros y los requisitos legales. Ese peso le quita tiempo al pastor y energía a la misión. NCCMN existe para llevar esa carga junto a ellas.</p>
-      <p>Las buenas prácticas financieras y legales fortalecen el ministerio y protegen a la congregación. Es una manera de cuidar a quienes siguen juntos a Cristo.</p>
-      <ul class="quiet-links">
-        <li><a href="{{ url('prayer', lang) }}">Pedir oración</a><span>Envíe su petición al equipo de oración de la Red.</span></li>
-        <li><a href="{{ article_url('padre-nuestro-dia-1', lang) }}">Del afán a la esperanza</a><span>Siete días orando el Padre Nuestro, por Manuel Collazo. En inglés.</span></li>
-        <li><a href="{{ url('reflections', lang) }}">Las {{ articles|length }} reflexiones</a><span>Devocionales y artículos de la Red.</span></li>
-      </ul>
-      {{ m.verify('Si NCCMN tiene una declaración de fe, va aquí con sus propias palabras. No se redactó ninguna para este borrador.') }}
+      <div class="sheet">
+        {{ m.chapter_head('christian', 'La administración no es la misión. Está a su servicio.') }}
+        <p class="on-map">En el mapa: cada iglesia miembro, como una luz.</p>
+        <p class="christian__why">Muchas iglesias independientes, sobre todo congregaciones hispanas, cargan solas con la contabilidad, los impuestos, los seguros y los requisitos legales. Ese peso le quita tiempo al pastor y energía a la misión. NCCMN existe para llevar esa carga junto a ellas.</p>
+        <p>Las buenas prácticas financieras y legales fortalecen el ministerio y protegen a la congregación. Es una manera de cuidar a quienes siguen juntos a Cristo.</p>
+        <ul class="quiet-links">
+          <li><a href="{{ url('prayer', lang) }}">Pedir oración</a><span>Envíe su petición al equipo de oración de la Red.</span></li>
+          <li><a href="{{ article_url('padre-nuestro-dia-1', lang) }}">Del afán a la esperanza</a><span>Siete días orando el Padre Nuestro, por Manuel Collazo. En inglés.</span></li>
+          <li><a href="{{ url('reflections', lang) }}">Las {{ articles|length }} reflexiones</a><span>Devocionales y artículos de la Red.</span></li>
+        </ul>
+        {{ m.verify('Si NCCMN tiene una declaración de fe, va aquí con sus propias palabras. No se redactó ninguna para este borrador.') }}
+      </div>
     </div>
   </div>
 </section>

@@ -128,7 +128,7 @@
       x: c.x, y: c.y, w: c.w, r: mix(a.r, b.r, e),
       /* the white veil comes on early and lifts late, so words never sit on a busy map */
       veil: mix(a.v.veil, b.v.veil, a.v.veil < b.v.veil ? clamp(e * 1.9) : clamp((e - 0.5) / 0.5)), hub: mix(a.v.hub, b.v.hub, e), mesh: mix(a.v.mesh, b.v.mesh, e),
-      pulse: mix(a.v.pulse, b.v.pulse, e),
+      pulse: mix(a.v.pulse, b.v.pulse, e), glow: mix(a.v.glow || 0, b.v.glow || 0, e),
       labels: e < 0.5 ? a.v.labels : b.v.labels, la: a.v.labels === b.v.labels ? 1 : Math.abs(2 * e - 1),
       free: e < 0.5 ? a.free : b.free
     };
@@ -214,6 +214,19 @@
         var y = v * v * q[0][1] + 2 * v * u * q[1][1] + u * u * q[2][1];
         n.globalAlpha = st.pulse * Math.sin(Math.PI * u);
         n.beginPath(); n.arc(x, y, 2.2 + zoom, 0, 6.2832); n.fill();
+      });
+    }
+
+    /* every church as a soft light; where churches are close together the lights add up */
+    if (st.glow > 0.01) {
+      var reach = 34 + zoom * 30;
+      pts.forEach(function (p, i) {
+        if (p[0] < -reach || p[0] > vw + reach || p[1] < -reach || p[1] > vh + reach) return;
+        var breath = still ? 1 : 0.82 + 0.18 * Math.sin(now / 1700 + i * 1.9);
+        var halo = n.createRadialGradient(p[0], p[1], 0, p[0], p[1], reach * breath);
+        halo.addColorStop(0, 'rgba(168,50,42,0.34)'); halo.addColorStop(0.45, 'rgba(168,50,42,0.12)'); halo.addColorStop(1, 'rgba(168,50,42,0)');
+        n.globalAlpha = st.glow; n.fillStyle = halo;
+        n.beginPath(); n.arc(p[0], p[1], reach * breath, 0, 6.2832); n.fill();
       });
     }
 
@@ -326,7 +339,7 @@
     var st = state(cur);
     var moved = dirty || !prev || prev.x !== st.x || prev.y !== st.y || prev.w !== st.w || prev.r !== st.r;
     if (moved) drawMap(st);
-    var alive = st.pulse > 0.01 && st.hub > 0.9 && !still;
+    var alive = ((st.pulse > 0.01 && st.hub > 0.9) || st.glow > 0.01) && !still;
     if (moved || alive || mouse || pick >= 0 || lastOver >= 0 || lit !== lastLit || !prev || prev.veil !== st.veil || prev.hub !== st.hub || prev.mesh !== st.mesh || prev.la !== st.la) {
       lastOver = drawNet(st, now);
       lastLit = lit;

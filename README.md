@@ -39,7 +39,7 @@ flies to what that word is about, and the text for that word sits on a sheet of 
 | Word | What the map shows | What the sheet says | Where the content comes from |
 |---|---|---|---|
 | National / Nacional | The whole country, a line from the main office to each church | The table of places | `MAP_PLACES`, `HQ` in `content/data.py` |
-| Christian / Cristianos | The map fades back so the words stand alone | Why the Network exists, prayer, reflections | text in `templates/<lang>/home.html`; `ARTICLES` |
+| Christian / Cristianos | Every member church shown as a soft light, no lines | Why the Network exists, prayer, reflections | text in `templates/<lang>/home.html`; `ARTICLES` |
 | Churches / Iglesias | New York City and nearby, one dot per church | The services, listed like a ledger; 501(c)(3) coverage | text in `templates/<lang>/home.html` |
 | Ministries / Ministerios | Florida around the main office, lights travelling out to each church | Services for ministers; the training library | `VIDEO_COLLECTIONS` |
 | Network / Red | The eastern half of the country, churches joined to the office and to each other | The member churches by name | `AFFILIATES` |
@@ -53,7 +53,7 @@ each inner page belongs to.
 Every other page uses the same idea: the page's title sits on a sheet with the living map beside it, and the
 rest of the page is one wide sheet laid over the map. The map shows the view of the word the page belongs to
 (`PAGE_WORD`): the services pages show the churches around New York, Training and Resources show Florida
-around the main office, Reflections and Prayer keep the map faded, and so on. Two pages have their own view
+around the main office, Reflections and Prayer show every church as a light, and so on. Two pages have their own view
 (`PAGE_VIEW`): Contact shows the two offices, and Affiliated organizations shows every church, with each name
 in the list lighting its dot on the map. The shared pieces are `page_head` in `templates/partials/macros.html`
 and the "inner pages" part of `static/css/site.css`; a new page that calls `m.page_head(...)` gets all of it.
@@ -67,8 +67,8 @@ and the "inner pages" part of `static/css/site.css`; a new page that calls `m.pa
   the middle of its ZIP code, or of its town when the address has no ZIP code, using the table `GEO_POINTS` in
   `content/data.py`. A church with no address is in the lists but not on the map. To place a new church, add
   its ZIP code (or `"Town, ST"`) to `GEO_POINTS`; the dot, its line and its name appear on the next build.
-* **What each word shows.** `ATLAS_VIEWS` in `content/data.py`: the area to frame, whether the lines and the
-  travelling lights are on, and how much the map fades.
+* **What each word shows.** `ATLAS_VIEWS` in `content/data.py`: the area to frame, whether the lines, the
+  travelling lights and the church lights are on, and how much the map fades.
 * **The shapes** (coast, states, lakes, towns, main roads) are in `content/atlas_shapes.json`. You only need to
   remake that file if you change the map's projection or the close-up areas: see `tools/make_atlas.py`.
   Sources, all public domain: U.S. Census Bureau cartographic boundaries (1:500,000) and Natural Earth (1:10m).

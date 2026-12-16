@@ -449,17 +449,14 @@ a[href^="tel:"] { white-space: nowrap; }
 .has-atlas .chapter--stage { min-height: 100vh; display: flex; align-items: center; padding: 18vh 0; }
 .chapter--stage > .wrap { width: 100%; }
 .has-atlas .opening { padding-bottom: 34vh; }                 /* room for the veil to lift after the words have gone by */
-.has-atlas .chapter--center { padding-bottom: 72vh; }
 .chapter__col { width: min(36rem, 100%); }
 .chapter--stage[data-side="right"] .chapter__col { margin-left: auto; }
-.chapter--center .chapter__col { width: min(43rem, 100%); margin-inline: auto; }
 .sheet { background: var(--paper); border: 1px solid var(--line); border-top: 4px solid var(--navy); padding: clamp(1.35rem, 3.2vw, 2.4rem); box-shadow: 0 1px 2px rgba(18, 28, 59, 0.06), 0 22px 48px -18px rgba(18, 28, 59, 0.28); }
 html:not(.has-atlas) .sheet { box-shadow: none; }
 .sheet__note { font-size: var(--step--1); color: var(--muted); margin: 1.1rem 0 0; }
 @media (max-width: 59.99rem) {
   /* on a phone the map shows first, then the sheet slides up over it */
   .has-atlas .chapter--stage { display: block; min-height: 0; padding: 58vh 0 10vh; }
-  .has-atlas .chapter--center { padding: 24vh 0 72vh; }
   .chapter__col { width: 100%; }
 }
 
@@ -488,7 +485,7 @@ html:not(.has-atlas) .sheet { box-shadow: none; }
 .netmap__node.is-lit circle { fill: #FFB4AA; }
 .netmap__links path.is-lit { stroke: #fff; }
 
-/* Christian: no sheet. The map fades back and the words stand on their own. */
+/* Christian: the reason the Network exists, set a little larger */
 .christian__why { font: 400 var(--step-2)/1.45 var(--serif); color: var(--navy); margin-bottom: 0.9em; }
 .quiet-links { list-style: none; padding: 0; margin: 2rem 0 0; border-bottom: 1px solid var(--line); }
 .quiet-links li { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 0.15rem 1.5rem; padding: 0.85rem 0; border-top: 1px solid var(--line); }

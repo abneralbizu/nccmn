@@ -43,7 +43,7 @@
 {% endif %}{% endfor %}{% endif %}
 {% endmacro %}
 
-{% macro page_view() %}{{ data.PAGE_VIEW.get(page) or data.PAGE_WORD.get(page) or 'opening' }}{% endmacro %}
+{% macro page_view() %}{{ data.PAGE_VIEW.get(page) or data.PAGE_WORD.get(page) or 'plain' }}{% endmacro %}
 
 {% macro page_head(title, lead=None, wide=False) %}
 <header class="page-head{% if wide %} page-head--wide{% endif %}" data-view="{{ page_view()|trim }}" data-side="left">

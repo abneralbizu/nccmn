@@ -169,7 +169,8 @@ def atlas():
         else:
             turn, cx, cy, fw, fh = 0.0, 150.0, 40.0, 5000.0, 3050.0     # the whole country, with room for names in the east
         views[key] = {"x": r1(cx), "y": r1(cy), "w": r1(fw), "h": r1(fh), "turn": round(turn, 4),
-                      "veil": v["veil"], "hub": v["hub"], "mesh": v["mesh"], "pulse": v["pulse"], "labels": v["labels"]}
+                      "veil": v["veil"], "hub": v["hub"], "mesh": v["mesh"], "pulse": v["pulse"],
+                      "glow": v.get("glow", 0), "labels": v["labels"]}
 
     for c in churches:
         del c["lon"], c["lat"]

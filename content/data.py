@@ -131,6 +131,7 @@ def locate(address):
 #   hub    1 = the lines from the Winter Springs office to each church are drawn
 #   mesh   1 = the lines from church to church are drawn
 #   pulse  1 = small lights travel along the lines
+#   glow   1 = every church shines as a soft light (no lines)
 #   labels "places" = city names, "towns" = the town of each church, "offices" = the two offices, "" = none
 ATLAS_VIEWS = {
     "opening":    {"fit": None, "veil": 0.7, "hub": 0, "mesh": 0, "pulse": 0, "labels": ""},
@@ -138,10 +139,11 @@ ATLAS_VIEWS = {
     "network":    {"fit": (-99.0, 26.0, -70.0, 45.0), "veil": 0, "hub": 1, "mesh": 1, "pulse": 1, "labels": "places"},
     "churches":   {"fit": (-74.6, 40.4, -73.3, 41.2), "veil": 0, "hub": 1, "mesh": 0, "pulse": 0, "labels": "towns"},
     "ministries": {"fit": (-82.6, 28.0, -80.9, 30.4), "veil": 0, "hub": 1, "mesh": 0, "pulse": 1, "labels": "towns"},
-    "christian":  {"fit": None, "veil": 0.9, "hub": 1, "mesh": 0, "pulse": 0, "labels": ""},
+    "christian":  {"fit": (-99.0, 26.0, -70.0, 45.0), "veil": 0, "hub": 0, "mesh": 0, "pulse": 0, "glow": 1, "labels": "places"},
     # inner pages
     "affiliates": {"fit": (-99.0, 26.0, -70.0, 45.0), "veil": 0, "hub": 1, "mesh": 0, "pulse": 0, "labels": "places"},
     "offices":    {"fit": (-83.0, 27.5, -72.0, 42.0), "veil": 0, "hub": 0, "mesh": 0, "pulse": 0, "labels": "offices"},
+    "plain":      {"fit": None, "veil": 0, "hub": 1, "mesh": 0, "pulse": 0, "labels": ""},     # pages with no word (privacy…)
 }
 
 # ------------------------------------------------------------------ affiliates

@@ -66,24 +66,27 @@
 </section>
 
 {# ================= christian ================= #}
-<section class="chapter chapter--stage chapter--center" id="christian" data-view="christian" data-side="center">
+<section class="chapter chapter--stage" id="christian" data-view="christian" data-side="right">
   <div class="wrap">
     <div class="chapter__col">
-      {{ m.chapter_head('christian', 'Administration is not the mission. It serves it.') }}
-      <p class="christian__why">Many independent churches, especially Hispanic congregations, carry accounting, taxes, insurance and legal requirements on their own. That weight takes time from the pastor and energy from the mission. NCCMN exists to carry that load alongside them.</p>
-      <p>Sound financial and legal practice strengthens ministry and protects the congregation. It is one way of caring for the people who follow Christ together.</p>
-      <ul class="quiet-links">
-        <li><a href="{{ url('prayer', lang) }}">Request prayer</a><span>Send a request to the Network’s prayer team.</span></li>
-        <li><a href="{{ article_url('padre-nuestro-dia-1', lang) }}">From Worry to Confident Hope</a><span>Seven days praying through the Lord’s Prayer, by Manuel Collazo.</span></li>
-        <li><a href="{{ url('reflections', lang) }}">All {{ articles|length }} reflections</a><span>Devotionals and articles from the Network.</span></li>
-      </ul>
-      {{ m.verify('If NCCMN has a statement of faith, it belongs here in its own words. None was written for this draft.') }}
+      <div class="sheet">
+        {{ m.chapter_head('christian', 'Administration is not the mission. It serves it.') }}
+        <p class="on-map">On the map: every member church, shown as a light.</p>
+        <p class="christian__why">Many independent churches, especially Hispanic congregations, carry accounting, taxes, insurance and legal requirements on their own. That weight takes time from the pastor and energy from the mission. NCCMN exists to carry that load alongside them.</p>
+        <p>Sound financial and legal practice strengthens ministry and protects the congregation. It is one way of caring for the people who follow Christ together.</p>
+        <ul class="quiet-links">
+          <li><a href="{{ url('prayer', lang) }}">Request prayer</a><span>Send a request to the Network’s prayer team.</span></li>
+          <li><a href="{{ article_url('padre-nuestro-dia-1', lang) }}">From Worry to Confident Hope</a><span>Seven days praying through the Lord’s Prayer, by Manuel Collazo.</span></li>
+          <li><a href="{{ url('reflections', lang) }}">All {{ articles|length }} reflections</a><span>Devotionals and articles from the Network.</span></li>
+        </ul>
+        {{ m.verify('If NCCMN has a statement of faith, it belongs here in its own words. None was written for this draft.') }}
+      </div>
     </div>
   </div>
 </section>
 
 {# ================= churches ================= #}
-<section class="chapter chapter--stage" id="churches" data-view="churches" data-side="right">
+<section class="chapter chapter--stage" id="churches" data-view="churches" data-side="left">
   <div class="wrap">
     <div class="chapter__col">
       <div class="sheet">
@@ -121,7 +124,7 @@
 </section>
 
 {# ================= ministries ================= #}
-<section class="chapter chapter--stage" id="ministries" data-view="ministries" data-side="left">
+<section class="chapter chapter--stage" id="ministries" data-view="ministries" data-side="right">
   <div class="wrap">
     <div class="chapter__col">
       <div class="sheet">
@@ -150,7 +153,7 @@
 </section>
 
 {# ================= network ================= #}
-<section class="chapter chapter--stage" id="network" data-view="network" data-side="right">
+<section class="chapter chapter--stage" id="network" data-view="network" data-side="left">
   <div class="wrap">
     <div class="chapter__col">
       <div class="sheet">
